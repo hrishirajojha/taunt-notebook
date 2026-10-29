@@ -164,8 +164,37 @@ def build_prompt(s, character, lose, n):
         f"Vibe: {s.vibe} ({VIBE_HINT[s.vibe]})\n"
         f"Language: {LANG_HINT[s.language]}\n"
         + (COUNTER_RULE + "\n" if lose else "")
-        + f"Return ONLY valid JSON, exactly this shape: {shape(n, lose)}"
+        + f"Return ONLY valid JSON, exactly this shape: {shape(n, lose)}\n"
+        + f"'rounds' must be an array of exactly {n} separate objects, one per round."
     )
+
+
+def split_dupes(pairs):
+    out, cur = {}, {}
+    rounds = []
+    for k, v in pairs:
+        if k in ("taunt", "smart", "savage"):
+            if k in cur:
+                rounds.append(cur)
+                cur = {}
+            cur[k] = v
+        else:
+            out[k] = v
+    if rounds and cur:
+        rounds.append(cur)
+        out["__rounds"] = rounds
+    elif cur:
+        out.update(cur)
+    return out
+
+
+def flatten(data):
+    if isinstance(data, dict) and isinstance(data.get("rounds"), list):
+        fixed = []
+        for r in data["rounds"]:
+            fixed.extend(r.pop("__rounds") if isinstance(r, dict) and "__rounds" in r else [r])
+        data["rounds"] = fixed
+    return data
 
 
 def parse_json(text):
@@ -174,7 +203,7 @@ def parse_json(text):
     if start == -1 or end == -1:
         raise ValueError("no json")
     try:
-        return json.loads(text[start:end + 1])
+        return flatten(json.loads(text[start:end + 1], object_pairs_hook=split_dupes))
     except json.JSONDecodeError:
         return repair_json(text[start:end + 1], return_objects=True)
 

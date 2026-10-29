@@ -108,7 +108,7 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
   }, [go, share]);
 
   const tap = (e) => {
-    if (wide || e.target.closest("button, a, input, .flog")) return;
+    if (wide || e.target.closest("button, a, input, .recap-wrap")) return;
     const box = e.currentTarget.getBoundingClientRect();
     go(e.clientX - box.left > box.width * 0.4 ? 1 : -1);
   };

@@ -59,7 +59,7 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
     }
     if (settings.characters.length === 0) {
       setAlert("chars");
-      document.getElementById("fp-title")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => document.querySelector('[data-testid="chars-note"]')?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
       return;
     }
     onSubmit();
