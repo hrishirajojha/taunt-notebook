@@ -193,7 +193,13 @@ def flatten(data):
         fixed = []
         for r in data["rounds"]:
             fixed.extend(r.pop("__rounds") if isinstance(r, dict) and "__rounds" in r else [r])
-        data["rounds"] = fixed
+        merged = []
+        for r in fixed:
+            if merged and isinstance(r, dict) and isinstance(merged[-1], dict) and not set(r) & set(merged[-1]) and len(merged[-1]) < 3:
+                merged[-1].update(r)
+            else:
+                merged.append(r)
+        data["rounds"] = merged
     return data
 
 

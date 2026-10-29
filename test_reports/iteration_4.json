@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 4 tested only the latest changes. (A) Title timeline: sampled every animation frame from fonts-ready. All steps match the spec to within about 10ms: 0.0 ज/ब; 0.81 jiggle + WAIT...; 1.41 popup; 1.71 swap (WAAPI); 2.41 slam + 2 bursts, now ब/ज; 3.31 JAITER??; 3.71 ग drop; 4.21 DHAKKA! + big burst + shoved; 4.81 ब/ग settle, JAITER?? gone; 5.21 samjhe-sticker. A click outside the title, a click on the title, a keydown and a wheel at about 1-1.5s each jump straight to ब/ग with the sticker. The title click did not restart the animation (sampled for 6s). A title click after the final state replays the full sequence. Final tiles have 'idle 6s infinite'. With reduced motion the final state shows immediately and a title click does not replay. (B) Backend: 7/7 in a new pytest. 6 unit tests check the split_dupes/flatten/parse_json duplicate-key split and the prompt text. The live test ran 2 x 10 POST /api/fight with rounds:2: 20/20 returned 200 with 2 rounds. Log: 1 PARSE_FAIL in 21 first attempts (about 5%, was about 25%). That one failure was a new pattern the hook cannot fix: the keys were split across objects, [{taunt},{smart,savage}]. The retry recovered it. K.O. layout at 375x667, 390x844, 1280x800 and 1440x900, mocked Papa 2-round win and Mummy 1-round lose: hit-testing shows the stamp covers 0 to 2 points of the kahe-header text (a corner graze, about 0.8% at most), so this is fixed. The mobile K.O.! label is outside the face circle (0 points). Buttons and actions do not overlap the recap. The recap has an 18px top fade. chars-note at 375x812: scrolled into view (top 383 of 812). Quick-pick hover keeps its colour (blue bg, white text, lift + shadow). error-code is ink at 0.78 on tomato, 12px, readable. The TU -10 pop sits on the TU bar (1440: x480-535 over the bar at 120-667; 390: just above the bar) and fades upward.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/fight rounds=2 (parse_json)", "issue": "PARSE_FAIL is down to about 5% of first attempts (1/21). The one failure was the model splitting a round across objects: rounds:[{taunt:...},{smart:...,savage:...}]. split_dupes cannot merge this. Optional fix in flatten: if a round dict is missing keys and the next one only has the missing keys, merge them. The retry covers this today."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "K.O. screen desktop 1280x800, lose (Mummy)", "issues": ["The user-side K.O.! label (.ko-user) overlaps the top-left of the face circle. About 15% of the label's text points fall inside the circle. Mobile, 1440 and the win layouts are clear."]},
+      {"screen": "K.O. screen mobile 375x667", "issues": ["The recap box is still small on a loss (clientHeight 164 vs scrollHeight 372). After auto-scroll only DODGE! + COUNTER are visible. The fade works, but the first taunt is hidden until the user scrolls. Acceptable."]},
+      {"screen": "Error screen", "issues": ["Not part of this change: the big headline 'RISHTEDAAR ABHI BUSY HAIN' is light pink text on tomato red, with fairly low contrast."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_parse_v5.py", "/app/test_reports/pytest/pytest_results_v5.xml"],
+  "action_items": [
+    "Optional: move or nudge the .ko-user K.O.! label at desktop 1280x800 so it does not overlap the face circle on a loss",
+    "Optional: in flatten, merge adjacent partial round objects ([{taunt},{smart,savage}]) to remove the last PARSE_FAIL pattern",
+    "Optional: DreamInput onFocus runs scrollIntoView(smooth) after 350ms. If the user (or a test) acts within 350ms, the page is pulled back to the input. Cancel the timer if the user scrolls, or skip it when the input is already in view."
+  ],
+  "critical_code_review_comments": [
+    "Title.jsx: the timeline logic is sound. Skip runs on pointerdown before the click, and skippedAt < 600ms blocks a replay, so a click on the title during the animation does not restart it (verified).",
+    "split_dupes runs as object_pairs_hook on every object. If the top-level object has duplicate flat keys and no 'rounds', the '__rounds' key ends up at the top level, and flatten ignores it because it only handles data['rounds']. This is an edge case. Also, the repair_json fallback path does not use the hook, so duplicate keys in malformed JSON still collapse.",
+    "HomeParts DreamInput onFocus: the 350ms setTimeout scrollIntoView is never cleared. It can fight the chars-note scrollIntoView when submit happens within 350ms of focus. This caused one false negative in testing; it passed with a normal delay."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_parse_v5.py (new)"],
+  "success_rate": {"backend": "100% (7/7). Live fights 20/20 OK, first-attempt PARSE_FAIL 1/21 (~5%)", "frontend": "~95%: all requested items verified. 1 minor desktop lose K.O.! / face overlap"},
+  "seed_data_creation": "None. The live tests created sessions and generations with dream 'TEST_shayar'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Title: sample the DOM in a requestAnimationFrame loop from an add_init_script, relative to document.fonts.ready. Tiles: '[data-testid=app-title] .t-slot > .t-tile .deva'; labels: .t-wait / .t-jaiter / .t-dhakka; ग drop: .t-ga. Emulate reduced motion before load (REDUCED is a module-level constant). K.O.: mock /api/session (characters [Papa, Mummy]) and /api/fight with page.route. Measure the stamp vs kahe with elementFromPoint over the text Range rects; plain bounding-box overlap gives false positives because the stamp is rotated. Home: deselect char-papa/mummy/dost/chacha, then wait more than 400ms before submit (dream-input onFocus scroll)."
+}

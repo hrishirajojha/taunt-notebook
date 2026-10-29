@@ -1,34 +1,49 @@
 # Rabe Gaiter (PRD)
 
 ## Original problem
-A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshanand) that also promotes Emergent. The user types a dream, picks who will react, sets how savage it gets and picks a vibe. The app predicts each person's taunt, and "KAAT DO" answers it with a comeback, shown as Instagram-story-style slides framed as fights. It was rebuilt from scratch (v3) with ONE theme: Spotify Wrapped x Indian truck art x Ratio'd x meme captions x VS mode. It is built in 6 phases, and the user asked to stop after phase 2 for review.
+A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshanand) that also promotes Emergent. The user types a dream, picks who reacts (max 4), sets "kitni mirchi?" (1-5), vibe and bhasha. Each character gets a short fight: they taunt, the user picks a smart or savage reply card, and the fight ends in a K.O. The theme is Spotify Wrapped x Indian truck art x VS-mode fighting game. No gradients or glows, thick black outlines, no em dashes or en dashes anywhere.
 
 ## Stack
-React (CRA), FastAPI, MongoDB, Claude Opus 5.5 through the Emergent LLM key, html-to-image (for share in phase 5).
+- React (CRA), FastAPI, MongoDB
+- OpenAI gpt-5.4-mini through the Emergent LLM key (fastest model tested, about 1.1-2.1s per character)
+- html-to-image for the 1080x1920 share PNGs
+- Fonts are hosted locally in /public/fonts: Bowlby One, Schibsted Grotesk, Press Start 2P, and Yatra One (used only for the title tiles ब/ज/ग, the favicon and the og:image)
 
-## Done (Oct 2026)
-- Phase 1: rabe-gaiter rename, title and meta tags, og-image.png (1200x630), favicon.png (RG on marigold), design tokens, fonts (Bowlby One, Schibsted Grotesk, Press Start 2P), and the signature components ZigZagBorder, Medallions, MemeText, Sticker, Pill, HealthBar, Stamp and ProgressBars (components/rg/Signature.jsx)
-- Phase 2: 12 inline SVG face stickers (Faces.jsx). Home screen for mobile, tablet and desktop split: title swap animation, samjhe sticker, dream input, quick picks, face picker (max 6), kir kir power meter, vibe and bhasha choices, button. Teal loading takeover and a themed error screen with retry
-- Phase 3 (early): /api/generate returns most_savage and reactions with taunt_likes and comeback_likes. /api/regenerate. Bad JSON gets one retry, dashes are stripped, every generation is logged to MongoDB
-- Preview of phase 4: the character slide with HUD, word-by-word taunt and the full KAAT DO sequence (slash, health drain plus shake, K.O., comeback sticker with likes counting up, RATIO), plus NEXT, copy, dubara and close
+## Core rules (current)
+- **Fight length:** 1 or 2 rounds per character (50/50, decided per character at /api/session). 2 rounds go ROUND 1 then AAKHRI VAAR. 1 round is labelled EK HI VAAR.
+- **Damage:** a non-final round does smart -40 or savage -55. The final pick always takes the bar to 0 (the pop shows the remaining HP). The TU bar loses 10 per taunt.
+- **Loss:** each session has a 10% chance that exactly one fight is a loss (the losing character is picked on the backend). The loss plays DODGE!, then COUNTER! with the counter line, the TU bar drops to 0, and a "TERI BOLTI BAND! 😭" stamp lands. REMATCH regenerates the fight as a win.
+- **Copy text:** `Name: "..."` / `Main: "..."` for each round played, then BOLTI BAND! (or the counter line + TERI BOLTI BAND!) only once the fight is finished, then `via rabe gaiter`.
+- **Summary:** FLAWLESS VICTORY or CLOSE FIGHT. Stats: sabse savage, paisa count, total damage, "savage jawab chune n/total-rounds", and "haare" when there was a loss.
+
+## API
+- POST /api/session: {dream, characters 1-4, savage_level, vibe, language} returns {session_id}. Stores the loser and the rounds for each character.
+- POST /api/fight: {session_id, character, rounds?} returns {character, rounds[{taunt,smart,savage}], outcome, counter}. Each attempt has a 15s timeout, with one retry. On failure it returns 503 with {message, code} (PARSE_FAIL, LLM_TIMEOUT, LLM_xxx).
+- POST /api/regenerate: {settings, character, outcome, rounds}
+- POST /api/generate: all fights in parallel, returns {most_savage, fights}
+
+## Done
+- v4 phase 1: two-line Hindi title tiles, Yatra One, favicon and og:image
+- Title animation is about 5.2s: ज/ब jiggle, swap, JAITER??, ग shoves ज out (DHAKKA!), final RA ब E / ग AITER. Any input skips to the end, tapping the title replays it, the tiles do an idle wiggle, and reduced motion shows the final state straight away.
+- Home:
+  - Mirchi chilli buttons with wave, flames and arrow keys
+  - Colourful selected pills with ✓
+  - The empty-dream sticker sits under the input. The button shakes and reads "PEHLE SAPNA LIKHO ↑".
+  - The no-characters sticker sits under the faces grid
+  - Max 4 characters
+- Story:
+  - TIPPADI LAAO goes straight to the centred intro. Fights load in the background, all in parallel.
+  - The loading screen shows only if FIGHT is tapped before the first fight is ready. A later fight that isn't ready shows a wait slide.
+  - An error screen with a code appears only if every character fails
+- Fight UI:
+  - Current taunt is big; past rounds show as recap blocks
+  - Desktop K.O. layout: tilted face with the stamp on the left, FIGHT RECAP on the right
+  - Mobile layout is stacked
+- Share card shows the recap. Corner medallions are removed everywhere. Like counts, RATIO and KAAT DO are removed.
+- Tests: /app/test_reports/iteration_2-4.json, all passing
 
 ## Backlog
-- P0, phase 4: intro slide (ROUND 1), wrapped summary with real stats, tap and swipe zones, arrow keys, last slide goes to the summary
-- P0, phase 5: share export of a slide or the summary as a 1080x1920 PNG (html-to-image, static export version, preview overlay, Web Share or download), plus the "share" action on slides
-- P1, phase 6: desktop story background with the character name repeated in outlined text, side arrow buttons, reduced motion and accessibility polish
-
-## v4 rebuild: 3-round fight (started Jun 2026)
-Spec from user (chat): per character AI writes 3 taunts + 2 reply options per round (smart = lime, -30 dmg; savage = magenta, -40 dmg). User taps one card; only the chosen reply goes to fight log, copy text and share card. Rounds 2 and 3 taunts must fit either reply. Per generate session, 10% chance exactly ONE fight is a loss (random character picked on backend, outcome "win"|"lose", "counter" line max 15 words for the loss). WIN: bar to 0, K.O.!, BOLTI BAND!, AGLA KAUN? →. LOSE: DODGE!, COUNTER!, user bar to 0, TERI BOLTI BAND! stamp (magenta outline), REMATCH (always a win) + AGLA KAUN?. Summary: FLAWLESS VICTORY or CLOSE FIGHT with "haare: [character]" row.
-Copy format: `Papa: "..."` / `Main: "..."` per round played, then BOLTI BAND! only if finished, then `via rabe gaiter`. No em/en dashes anywhere.
-Fonts: keep Bowlby One, Schibsted Grotesk, Press Start 2P. Yatra One ONLY for ब (U+092C) and ज (U+091C) title tiles, favicon and og:image. Press Start 2P only for HUD labels (TU/NAME, VS, ROUND 1/2, AAKHRI VAAR, damage pops, K.O.!, DODGE!, COUNTER!, KIR KIR LVL, LOADING..., READY?, WAIT..., FLAWLESS VICTORY/CLOSE FIGHT).
-Reference images still to arrive: rabe-gaiter-approved-moodboard.png, rabe-gaiter-title-animation-hindi.png, rabe-gaiter-character-faces.png (image wins on layout, written spec wins on conflicts).
-
-### v4 Phase 1 DONE
-- Title is always two lines: starts RAGE / BAITER with G and B as tilted tiles, tiles arc-swap, then flip to ब (teal) and ज (magenta) in Yatra One: RA ब E / ज AITER
-- Yatra One Devanagari subset hosted locally (public/fonts/YatraOne-deva.woff2, unicode-range U+0900-097F), preloaded
-- New favicon (ब ज tiles) and og-image (two-line title + faces)
-
-### v4 next phases (after user review)
-- Backend: new JSON (3 rounds x taunt + smart/savage replies, outcome, counter), dash stripping, 10% loss rule, REMATCH endpoint
-- Fight slide UI, K.O./lose sequences, fight log, copy text, summary, share card
-- Then: screen-size pass, accessibility + reduced motion, remove like counts / RATIO / KAAT DO and old leftovers
+- P1: accessibility and reduced-motion pass across the story screens (focus outlines on every control, more aria labels)
+- P1: on short phones (667px), a loss recap only shows its last lines until scrolled
+- P2: contrast of the error-screen headline
+- P2: delete the leftover unused .flog / .submit-wrap CSS
