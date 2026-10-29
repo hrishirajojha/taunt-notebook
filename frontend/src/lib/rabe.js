@@ -3,7 +3,8 @@ import axios from "axios";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const createSession = (p) => axios.post(`${API}/session`, p, { timeout: 15000 }).then((r) => r.data);
-export const fetchFight = (p) => axios.post(`${API}/fight`, p, { timeout: 60000 }).then((r) => r.data);
+export const fetchFight = (p) => axios.post(`${API}/fight`, p, { timeout: 17000 }).then((r) => r.data);
+export const errorCode = (e) => e?.response?.data?.detail?.code || (e?.code === "ECONNABORTED" ? "CLIENT_TIMEOUT" : e?.response ? `HTTP_${e.response.status}` : "NETWORK");
 export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 90000 }).then((r) => r.data);
 
 export const C = {
@@ -32,8 +33,8 @@ export const LOADING_LINES = [
   ["Boss", "boss ne meeting bula li..."], ["Ex", "ex ne story dekh li 👀"], ["Dost", "dost screenshot le raha hai..."],
   ["Teacher", "teacher register khol rahi hain..."], ["Kaam Waali Didi", "didi ne earphone nikaal diye..."], ["Insta Commenter", "insta commenter typing..."],
 ];
-export const DMG = { smart: 30, savage: 40 };
-export const ROUND_LABELS = ["ROUND 1", "ROUND 2", "AAKHRI VAAR"];
+export const DMG = { smart: 40, savage: 55 };
+export const roundLabel = (n, i) => (n === 1 ? "EK HI VAAR" : i === n - 1 ? "AAKHRI VAAR" : "ROUND 1");
 export const FALLBACK = "rishtedaar abhi busy hain, dubara try kar";
 export const DEFAULT_SETTINGS = { dream: "", characters: ["Papa", "Mummy", "Dost", "Chacha"], savage_level: 3, vibe: "desi drama", language: "hinglish" };
 
@@ -47,32 +48,35 @@ export const cleanFight = (f) => ({
 });
 export const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 
-// background colour -> zig-zag + medallion colours
-export const frameFor = (bg) => ({
-  zz: bg === C.marigold ? C.magenta : C.marigold,
-  med: bg === C.magenta || bg === C.pink ? C.teal : C.magenta,
-});
+export const frameFor = (bg) => ({ zz: bg === C.marigold ? C.magenta : C.marigold });
 
-export const fightDone = (picks) => picks.length >= 3;
-export const damageOf = (fight, picks) => picks.reduce((n, k, i) => n + (i === 2 && fight.outcome === "lose" ? 0 : DMG[k]), 0);
-export const enemyHp = (fight, picks) => {
-  if (picks.length >= 3) return fight.outcome === "lose" ? 15 : 0;
-  return 100 - picks.reduce((n, k) => n + DMG[k], 0);
+export const fightDone = (fight, picks) => picks.length >= fight.rounds.length;
+const hits = (fight, picks) => {
+  const n = fight.rounds.length;
+  let hp = 100;
+  return picks.map((k, i) => {
+    const d = i < n - 1 ? DMG[k] : fight.outcome === "lose" ? 0 : hp;
+    hp -= d;
+    return d;
+  });
 };
+export const hitAt = (fight, picks, i) => hits(fight, picks)[i];
+export const damageOf = (fight, picks) => hits(fight, picks).reduce((n, d) => n + d, 0);
+export const enemyHp = (fight, picks) => (fightDone(fight, picks) && fight.outcome === "lose" ? 15 : 100 - damageOf(fight, picks));
 export const mostSavage = (fights, level) =>
   fights.reduce((best, f) => {
-    const score = f.rounds.reduce((n, r) => n + r.taunt.length, 0) * level;
+    const score = Math.max(...f.rounds.map((r) => r.taunt.length)) * level;
     return score > best.score ? { name: f.character, score } : best;
   }, { name: fights[0]?.character, score: -1 }).name;
 
 export const copyText = (fight, picks) => {
   const name = fight.character;
   const lines = [];
-  fight.rounds.slice(0, Math.min(3, picks.length + 1)).forEach((r, i) => {
+  fight.rounds.slice(0, Math.min(fight.rounds.length, picks.length + 1)).forEach((r, i) => {
     lines.push(`${name}: "${r.taunt}"`);
     if (picks[i]) lines.push(`Main: "${r[picks[i]]}"`);
   });
-  if (fightDone(picks)) {
+  if (fightDone(fight, picks)) {
     if (fight.outcome === "lose") lines.push(`${name}: "${fight.counter}"`, "TERI BOLTI BAND!");
     else lines.push("BOLTI BAND!");
   }

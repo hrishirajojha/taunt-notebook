@@ -4,11 +4,12 @@ import ShareFlow from "./ShareFlow";
 import { Face } from "./Faces";
 import { ShareCard } from "./FightParts";
 import FightSlide, { WaitSlide } from "./FightSlide";
+import { Loading } from "./Loading";
 import { Frame, MemeText, Pill, ProgressBars, Sticker } from "./Signature";
 
 const Intro = ({ settings, chars, total, zz, onNext }) => (
   <section className="slide intro-slide" style={{ background: C.magenta }} data-testid="slide-intro">
-    <Frame zz={C.marigold} med={C.teal} size={zz} />
+    <Frame zz={C.marigold} size={zz} />
     <div className="slide-inner">
       <ProgressBars total={total} current={0} />
       <div className="intro-body">
@@ -24,7 +25,7 @@ const Intro = ({ settings, chars, total, zz, onNext }) => (
         <p className="ab-dekh">ab dekh kaun kya bolega</p>
         <div className="intro-cta">
           <Pill className="pill-xl intro-pill" onClick={onNext} data-testid="fight-button">FIGHT →</Pill>
-          <p className="intro-help" data-testid="intro-help">har insaan se 3 round ki ladai. jawab chun, bolti band kar 🥊</p>
+          <p className="intro-help" data-testid="intro-help">har insaan se ek chhoti si ladai. jawab chun, bolti band kar 🥊</p>
         </div>
       </div>
     </div>
@@ -45,7 +46,7 @@ const Summary = ({ list, picks, settings, total, zz, onHome, onRegenAll, onShare
   const ready = list.filter((x) => x.fight);
   const fights = ready.map((x) => x.fight);
   const pk = (f) => picks[f.character] || [];
-  const finished = fights.filter((f) => fightDone(pk(f)));
+  const finished = fights.filter((f) => fightDone(f, pk(f)));
   const lost = finished.find((f) => f.outcome === "lose");
   const won = finished.filter((f) => f.outcome !== "lose").length;
   const flawless = fights.length > 0 && won === fights.length;
@@ -58,7 +59,7 @@ const Summary = ({ list, picks, settings, total, zz, onHome, onRegenAll, onShare
   const first = list[0].character;
   return (
     <section className="slide summary-slide" style={{ background: C.ink }} data-testid="slide-summary">
-      <Frame zz={C.marigold} med={C.magenta} size={zz} />
+      <Frame zz={C.marigold} size={zz} />
       <div className="slide-inner">
         <ProgressBars total={total} current={total - 1} />
         <div className="sum-body">
@@ -70,7 +71,7 @@ const Summary = ({ list, picks, settings, total, zz, onHome, onRegenAll, onShare
             <Stat face={top} label="sabse savage" value={top.toLowerCase()} testId="stat-savage" />
             {paisa > 0 && <Stat face={paisaFace} label={'"paisa" bola gaya'} value={`${paisa} baar`} testId="stat-paisa" />}
             <Stat face={first} label="total damage" value={damage} testId="stat-damage" />
-            <Stat face={list[list.length - 1].character} label="savage jawab chune" value={`${savage}/${fights.length * 3}`} testId="stat-savage-count" />
+            <Stat face={list[list.length - 1].character} label="savage jawab chune" value={`${savage}/${fights.reduce((n, f) => n + f.rounds.length, 0)}`} testId="stat-savage-count" />
             {lost && <Stat face={lost.character} label="haare" value={lost.character.toLowerCase()} testId="stat-haare" />}
           </div>
           <div className="sum-actions">
@@ -122,6 +123,7 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
   const cur = list[Math.min(idx, total - 1) - 1];
   let slide;
   if (idx === 0) slide = <Intro settings={settings} chars={list.map((x) => x.character)} total={total} zz={zz} onNext={() => go(1)} />;
+  else if (cur && !cur.fight && idx === 1) slide = <Loading zz={zz} characters={list.map((x) => x.character)} />;
   else if (cur && !cur.fight) slide = <WaitSlide character={cur.character} index={idx} total={total} zz={zz} />;
   else if (cur) {
     const c = cur.character;
@@ -163,7 +165,7 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
   const f = frameFor(slideBg);
   return (
     <main className="story" style={{ background: slideBg }} data-testid="story-screen">
-      <Frame zz={f.zz} med={f.med} size={zz} className="story-frame" />
+      <Frame zz={f.zz} size={zz} className="story-frame" />
       <div className="story-card" onClick={tap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-testid="story-card">
         {slide}
         <button type="button" className="close-x" onClick={onHome} aria-label="close, wapas ghar" data-testid="close-story">×</button>

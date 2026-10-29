@@ -22,18 +22,9 @@ export const ZigZagBorder = ({ color, size = 26, className = "" }) => {
   );
 };
 
-export const Medallions = ({ color, className = "" }) => (
-  <>
-    {["tl", "tr", "bl", "br"].map((p) => (
-      <span key={p} className={`med med-${p} ${className}`} style={{ background: color }} aria-hidden="true" />
-    ))}
-  </>
-);
-
-export const Frame = ({ zz, med, size, fixed = false, className = "" }) => (
+export const Frame = ({ zz, size, fixed = false, className = "" }) => (
   <div className={`frame ${fixed ? "frame-fixed" : ""} ${className}`} aria-hidden="true">
     {zz && <ZigZagBorder color={zz} size={size} />}
-    {med && <Medallions color={med} />}
   </div>
 );
 

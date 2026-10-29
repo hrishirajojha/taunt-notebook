@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import "@/App.css";
-import { CHARACTERS, DEFAULT_SETTINGS, cleanFight, createSession, fetchFight } from "@/lib/rabe";
+import { CHARACTERS, DEFAULT_SETTINGS, cleanFight, createSession, errorCode, fetchFight } from "@/lib/rabe";
 import Home from "@/components/rg/Home";
-import { ErrorScreen, Loading } from "@/components/rg/Loading";
+import { ErrorScreen } from "@/components/rg/Loading";
 import Story from "@/components/rg/Story";
 
-const MIN_LOADING = 2200;
-const MAX_LOADING = 45000;
+const MAX_WAIT = 45000;
 
 const useWide = () => {
   const q = "(min-width: 1200px)";
@@ -28,68 +27,58 @@ export default function App() {
   const [fights, setFights] = useState({});
   const [genKey, setGenKey] = useState(0);
   const [sent, setSent] = useState(null);
-  const [loadDone, setLoadDone] = useState(false);
+  const [code, setCode] = useState("");
   const token = useRef(0);
-  const t0 = useRef(0);
   const failTimer = useRef(null);
 
-  const fail = () => {
+  const fail = (c) => {
     token.current += 1;
     clearTimeout(failTimer.current);
+    setCode(c);
     setScreen("error");
   };
 
   const run = async (payload) => {
     const me = ++token.current;
     const alive = () => token.current === me;
+    const t0 = performance.now();
     setSent(payload);
     setFights(Object.fromEntries(payload.characters.map((c) => [c, { status: "pending" }])));
-    setLoadDone(false);
-    setScreen("loading");
+    setGenKey((k) => k + 1);
+    setScreen("story");
     window.scrollTo(0, 0);
-    t0.current = Date.now();
     clearTimeout(failTimer.current);
-    failTimer.current = setTimeout(() => alive() && fail(), MAX_LOADING);
+    failTimer.current = setTimeout(() => alive() && fail("TOO_SLOW"), MAX_WAIT);
     let sid;
     try {
       sid = (await createSession(payload)).session_id;
-    } catch {
-      if (alive()) fail();
+    } catch (e) {
+      if (alive()) fail(errorCode(e));
       return;
     }
     payload.characters.forEach(async (c) => {
       let f = null;
+      let err = "";
       for (let k = 0; k < 2 && !f && alive(); k += 1) {
         try {
           f = cleanFight(await fetchFight({ session_id: sid, character: c }));
-        } catch {
-          f = null;
+        } catch (e) {
+          err = errorCode(e);
+          if (e?.response) break;
         }
       }
-      if (alive()) setFights((p) => ({ ...p, [c]: f ? { status: "ready", fight: f } : { status: "failed" } }));
+      if (!alive()) return;
+      console.info(`[rabe] ${c} ${f ? "ready" : `failed ${err}`} in ${Math.round(performance.now() - t0)}ms`);
+      setFights((p) => ({ ...p, [c]: f ? { status: "ready", fight: f } : { status: "failed", code: err } }));
     });
   };
 
   useEffect(() => {
-    if (screen !== "loading" || loadDone || !sent) return undefined;
-    const active = sent.characters.filter((c) => fights[c]?.status !== "failed");
-    if (active.length === 0) {
-      fail();
-      return undefined;
-    }
-    if (fights[active[0]]?.status !== "ready") return undefined;
-    const me = token.current;
-    const t = setTimeout(() => {
-      clearTimeout(failTimer.current);
-      setLoadDone(true);
-      setTimeout(() => {
-        if (token.current !== me) return;
-        setGenKey((k) => k + 1);
-        setScreen("story");
-      }, 380);
-    }, Math.max(0, MIN_LOADING - (Date.now() - t0.current)));
-    return () => clearTimeout(t);
-  }, [fights, screen, sent, loadDone]);
+    if (screen !== "story" || !sent) return;
+    const all = sent.characters.map((c) => fights[c]).filter(Boolean);
+    if (all.some((x) => x.status === "ready")) clearTimeout(failTimer.current);
+    else if (all.length && all.every((x) => x.status === "failed")) fail(all[0].code || "ALL_FAILED");
+  }, [fights, screen, sent]);
 
   const submit = () => run({ ...settings, dream: settings.dream.trim(), characters: CHARACTERS.filter((c) => settings.characters.includes(c)) });
   const home = () => {
@@ -99,8 +88,7 @@ export default function App() {
   };
   const update = (c, f) => setFights((p) => ({ ...p, [c]: { status: "ready", fight: f } }));
 
-  if (screen === "loading") return <Loading zz={zz} characters={sent.characters} done={loadDone} />;
-  if (screen === "error") return <ErrorScreen zz={zz} onRetry={() => run(sent)} onHome={home} />;
+  if (screen === "error") return <ErrorScreen zz={zz} code={code} onRetry={() => run(sent)} onHome={home} />;
   if (screen === "story") {
     return <Story key={genKey} fights={fights} settings={sent} zz={zz} wide={wide} onHome={home} onRegenAll={() => run(sent)} onUpdate={update} />;
   }

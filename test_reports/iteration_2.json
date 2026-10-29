@@ -1,0 +1,48 @@
+{
+  "summary": "Tested the 3-round fight version. Backend: 20 pytest cases on /api/session, /api/fight, /api/regenerate and /api/generate. Frontend: home alerts, mirchi and pills at 375 and 1440 px. Full fight flow with mocked fights (Papa win, Mummy lose): HUD damage, fight log, copy text, dodge, counter, KO, rematch, dubara, share, share wrapped and summary stats. Also tested the wait slide, the 12s slow sticker, the error screen with retry, layout at 4 viewports and a real LLM run with 3 characters. CRITICAL bug found and fixed: claude-opus-5-5 with max_tokens=1500 returned cut-off JSON in about 75% of calls (logs: 'need 3 rounds', 'no json', None reply). Fights came back 503 and the real run ended on the error screen after 45s. I raised max_tokens to 4000. After that: 20/20 backend tests pass, no LLM warnings in the logs, and the real run worked (fights 200 in 15-22s, 3 fights, FLAWLESS VICTORY, copy text correct with no dashes). Remaining issue: on desktop the fight log overlaps the HUD.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "/api/fight, /api/regenerate, /api/generate", "issue": "FIXED BY TESTER: max_tokens=1500 on claude-opus-5-5 cut replies off mid-JSON in about 3 of 4 calls (the model seems to spend the budget on hidden reasoning). Both backend attempts failed, so the endpoint returned 503. Changed to max_tokens=4000 in server.py ask_fight. Verified: 4/4 complete in a direct probe, 20/20 pytest, real E2E works.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "/api/fight ask_fight", "issue": "send_message sometimes returns None. parse_json(None) then raises a TypeError ('expected string or bytes-like object'). It is retried, but should be handled explicitly with `reply or ''`."},
+      {"endpoint": "to_fight", "issue": "no_dash(data.get('counter','')) turns a JSON null counter into the string 'None', which passes the 'missing counter' check. Use `data.get('counter') or ''`."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "FightSlide desktop (>=1200px) right column", "issue": "Once the fight log has 1-2 rounds, its top (log top y=44 at 1280x800, y=83 at 1440x900) sits under or over the HUD health bars. Log taunt text is drawn on top of the 'VS' and enemy health bar. Overlap is clearly visible with longer taunts.", "selector": "[data-testid='fight-log'] vs .hud", "priority": "HIGH"},
+      {"component": "FightSlide 1280x800", "issue": "In round 3 the reply cards (bottom 793) and the dubara/copy/share actions (bottom 820) go past the 800px viewport into the bottom zig-zag frame. The actions are partly cut off. At 1440x900 the actions (bottom 881) also overlap the zig-zag.", "selector": "[data-testid='dubara-button']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Loading -> story", "issue": "The story waits for the first character in order (active[0]). If that one fails its first backend attempt (~35s), the frontend retries, and the 45s cap shows the error screen even though other fights are already ready. Seen before the fix: Mummy 200 at 33.7s, Papa 503, error screen at 46s. It also delays the intro when another character is ready sooner (Mummy 14.9s, Papa 21.6s, intro at 22s). Consider starting with whichever fight is ready first, or skip a slow first character.", "affected_selectors": ["[data-testid='loading-screen']", "[data-testid='error-screen']"]}
+    ],
+    "design_issues": [
+      {"screen": "Home 1440", "issues": ["The dream-note arrow and sticker touch or overlap the bottom of the bhasha pills row"]},
+      {"screen": "Home quick picks", "issues": ["Hover state on quick-pick pills is a black background with blue text (e.g. stand-up comedian), contrast about 3.6:1"]},
+      {"screen": "Home 375 chars-note", "issues": ["chars-note shows above the button, but the page scrolls to the picker title, so the note is off screen at 375x667"]},
+      {"screen": "Fight finished (mobile)", "issues": ["The BOLTI BAND stamp covers part of the last chosen reply sticker in the log"]},
+      {"screen": "Share card early in a fight", "issues": ["After round 1 the share PNG has a big empty blue area below a single taunt"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_fight_v3.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Keep max_tokens=4000 (or more) in server.py ask_fight. Do not lower it again.",
+    "Fix the desktop fight-slide layout: the fight log must stay below the HUD (cap its height or start it below .hud), and at 1280x800 round 3 cards and actions must stay above the bottom frame",
+    "Loading: start the story with the first fight that is ready (or skip a slow first character) so one slow or failed fight does not cause the 45s error",
+    "Backend: handle a None reply and a null counter explicitly in ask_fight/to_fight"
+  ],
+  "critical_code_review_comments": [
+    "server.py: model 'claude-opus-5-5' takes 15-35s per call. If speed matters, claude-sonnet-4-5 returned complete JSON in about 9s in a probe.",
+    "FightSlide redo(): on success setBusy(false) is never called. It relies on the key changing (rounds[0].taunt). If the regenerated taunt is identical, the slide stays stuck on 'RUKO ZARA...'.",
+    "Story: when a pending fight fails after the story has started, the list filter removes it and slide indexes shift under the user.",
+    "Old test_rabe_gaiter_v2.py (likes/reactions schema) was removed because it is out of date."
+  ],
+  "updated_files": ["/app/backend/server.py (max_tokens 1500 -> 4000)", "/app/backend/tests/test_rabe_fight_v3.py (new)", "/app/backend/tests/test_rabe_gaiter_v2.py (deleted, outdated)"],
+  "success_rate": {"backend": "100% (20/20) after the max_tokens fix; 85% (17/20) before, with real LLM calls failing ~75%", "frontend": "95% of feature checks pass; desktop layout overlap is open"},
+  "seed_data_creation": "None. The tests create sessions and generations in MongoDB (sessions/generations collections).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "No login needed. Mock /api/session, /api/fight and /api/regenerate with page.route for deterministic fights (lose path payload in /app/memory/mock_fights.py). nav-prev/nav-next are hidden on mobile; use keyboard ArrowLeft/Right. Intercept the clipboard with add_init_script that overrides navigator.clipboard.writeText. Verified OK: home alerts, 5th-character note, mirchi click and arrow keys, pills aria-checked and coloured, loading lines, min 2.2s, wait slide, 12s slow sticker, error + retry, HUD 30/40 damage, TU -10, log shows only the chosen reply, copy format before and after finishing (win and lose), dodge/counter/KO near TU/'TERI BOLTI BAND! 😭', rematch sends outcome 'win', dubara resets to ROUND 1, share PNG 1080x1920 for a fight and for wrapped, summary FLAWLESS/CLOSE, damage, n/total, haare. Retest the desktop overlap after the fix.",
+  "rca of the issue": "Real E2E showed the error screen. Backend logs showed 'llm attempt failed: need 3 rounds / no json' with replies cut off at 35-860 chars. A direct probe with max_tokens=1500 gave 3 of 4 replies truncated mid-string (not at the token limit for visible text), so the budget is likely used by hidden reasoning. With max_tokens=4000, 4/4 replies were complete, the pytest suite passed 20/20, and the UI run worked."
+}

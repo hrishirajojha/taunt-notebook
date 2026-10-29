@@ -1,6 +1,6 @@
-import { C, CHAR_COLOR, enemyHp, fightDone, frameFor } from "../../lib/rabe";
+import { C, CHAR_COLOR, enemyHp, fightDone, frameFor, hitAt, roundLabel } from "../../lib/rabe";
 import { Face } from "./Faces";
-import { Frame, HealthBar, MemeText, Stamp, Sticker } from "./Signature";
+import { Frame, HealthBar, Stamp, Sticker } from "./Signature";
 
 const KIND_LABEL = { smart: "smart jawab", savage: "savage jawab" };
 export const KIND_BG = { smart: C.lime, savage: C.magenta };
@@ -23,26 +23,48 @@ export const ReplyCard = ({ kind, text, onPick, disabled, state, cardRef, delay 
   </button>
 );
 
-export const FightLog = ({ fight, picks, upto, counter, logRef }) => (
-  <ol className="flog" ref={logRef} aria-label="fight log" data-testid="fight-log">
-    {fight.rounds.slice(0, upto).map((r, i) => (
-      <li key={i} className="flog-item" data-testid={`log-round-${i + 1}`}>
-        <MemeText as="p" className="flog-taunt">{r.taunt}</MemeText>
-        {picks[i] && (
-          <Sticker bg={KIND_BG[picks[i]]} rot={i % 2 ? 2 : -2} className={`flog-reply ${picks[i]}`} aria-label={`mera ${KIND_LABEL[picks[i]]}: ${r[picks[i]]}`}>
-            {r[picks[i]]}
-          </Sticker>
-        )}
-      </li>
-    ))}
-    {counter && (
-      <li className="flog-item flog-counter" data-testid="log-counter">
-        <span className="pixel counter-label" data-testid="counter-label">COUNTER!</span>
-        <MemeText as="p" className="flog-taunt">{fight.counter}</MemeText>
-      </li>
-    )}
-  </ol>
+const Line = ({ face, who, children }) => (
+  <p className="rb-taunt">
+    {face && <Face name={face} size={32} className="rb-face" decorative />}
+    <b className="rb-who">{who}:</b> {children}
+  </p>
 );
+
+export const Recap = ({ fight, picks, upto, counter, logRef, title }) => {
+  const n = fight.rounds.length;
+  const name = fight.character.toUpperCase();
+  const done = fightDone(fight, picks);
+  return (
+    <div className="recap-wrap" ref={logRef}>
+      {title && <p className="pixel recap-title">FIGHT RECAP</p>}
+      <ol className="recap" aria-label="fight log" data-testid="fight-log">
+        {fight.rounds.slice(0, upto).map((r, i) => {
+          const k = picks[i];
+          const fin = done && i === n - 1;
+          return (
+            <li key={i} className="rb" data-testid={`log-round-${i + 1}`}>
+              <span className="pixel rb-label">{roundLabel(n, i)}</span>
+              <Line face={fight.character} who={name}>{r.taunt}</Line>
+              {k && (
+                <p className="rb-reply">
+                  <b className="rb-who">TU:</b>
+                  <Sticker bg={KIND_BG[k]} rot={i % 2 ? 1.5 : -1.5} className={`rb-stk ${k}`} aria-label={`mera ${KIND_LABEL[k]}: ${r[k]}`}>{r[k]}</Sticker>
+                  {fin && <span className="pixel rb-dmg" data-testid="finisher-damage">{fight.outcome === "lose" ? "DODGE!" : `-${hitAt(fight, picks, i)}`}</span>}
+                </p>
+              )}
+            </li>
+          );
+        })}
+        {counter && (
+          <li className="rb rb-counter" data-testid="log-counter">
+            <span className="pixel rb-label counter-label" data-testid="counter-label">COUNTER!</span>
+            <Line face={fight.character} who={name}>{fight.counter}</Line>
+          </li>
+        )}
+      </ol>
+    </div>
+  );
+};
 
 export const Hud = ({ name, enemy, user, children }) => (
   <div className="hud">
@@ -53,22 +75,34 @@ export const Hud = ({ name, enemy, user, children }) => (
   </div>
 );
 
+export const KoFace = ({ character, lose, stamp, instant }) => (
+  <div className="ko-face">
+    <Face name={character} />
+    {stamp && (
+      <Stamp rot={-8} className={`bolti ${lose ? "bolti-lose" : ""} ${instant ? "no-anim" : ""}`} data-testid="bolti-stamp">
+        {lose ? "TERI BOLTI BAND! 😭" : "BOLTI BAND!"}
+      </Stamp>
+    )}
+  </div>
+);
+
 export const ShareCard = ({ fight, picks }) => {
   const bg = CHAR_COLOR[fight.character];
   const f = frameFor(bg);
-  const done = fightDone(picks);
+  const n = fight.rounds.length;
+  const done = fightDone(fight, picks);
   const lose = done && fight.outcome === "lose";
   const name = fight.character.toUpperCase();
   return (
     <section className="slide share-card" style={{ background: bg }}>
-      <Frame zz={f.zz} med={f.med} size={26} />
+      <Frame zz={f.zz} size={26} />
       <div className="slide-inner">
-        <Hud name={name} enemy={enemyHp(fight, picks)} user={lose ? 0 : 100 - 10 * Math.min(3, picks.length + 1)} />
-        {done && <span className={`pixel ko ${lose ? "ko-user" : ""}`}>K.O.!</span>}
-        <div className="sc-face"><Face name={fight.character} /></div>
-        <h2 className="kahe">~ {name} KAHE ~</h2>
-        <FightLog fight={fight} picks={picks} upto={Math.min(3, picks.length + 1)} counter={lose} />
-        {done && <Stamp rot={10} className={`bolti ${lose ? "bolti-lose" : ""}`}>{lose ? "TERI BOLTI BAND! 😭" : "BOLTI BAND!"}</Stamp>}
+        <Hud name={name} enemy={enemyHp(fight, picks)} user={lose ? 0 : 100 - 10 * Math.min(n, picks.length + 1)}>
+          {done && <span className={`pixel ko ${lose ? "ko-user" : ""}`}>K.O.!</span>}
+        </Hud>
+        {done ? <KoFace character={fight.character} lose={lose} stamp /> : <div className="ko-face"><Face name={fight.character} /></div>}
+        <h2 className="kahe">~ {name} ~</h2>
+        <Recap fight={fight} picks={picks} upto={Math.min(n, picks.length + 1)} counter={lose} />
       </div>
     </section>
   );

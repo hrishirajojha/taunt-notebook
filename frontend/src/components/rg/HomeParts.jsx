@@ -1,58 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { C, CHARACTERS, LANGS, LEVELS, MAX_CHARS, PICKS, PICK_COLORS, REDUCED, SHORT, TILT, VIBES, slug } from "../../lib/rabe";
 import { Face } from "./Faces";
 import { Sticker } from "./Signature";
 
-const Tile = ({ tref, bg, rot, latin, deva, swapped }) => (
-  <span ref={tref} className={`t-tile ${swapped ? "flip" : ""}`} style={{ background: bg, "--rot": `${rot}deg` }}>
-    {swapped ? <span className="deva" lang="hi">{deva}</span> : latin}
-  </span>
-);
-
-export const Title = () => {
-  const g = useRef(null);
-  const b = useRef(null);
-  const anims = useRef([]);
-  const [swapped, setSwapped] = useState(REDUCED);
-  useEffect(() => {
-    if (REDUCED) return undefined;
-    let alive = true;
-    const t = setTimeout(async () => {
-      await Promise.all([document.fonts.ready, document.fonts.load('1em "Yatra One"', "\u092C\u091C")]).catch(() => {});
-      if (!alive || !g.current || !b.current) return;
-      const gr = g.current.getBoundingClientRect();
-      const br = b.current.getBoundingClientRect();
-      const dx = br.left - gr.left;
-      const dy = br.top - gr.top;
-      const lift = gr.height * 0.6;
-      const opts = { duration: 560, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "forwards" };
-      anims.current = [
-        g.current.animate([{ transform: "rotate(-4deg)" }, { transform: `translate(${dx / 2 + gr.width}px, ${dy / 2 - lift}px) rotate(-16deg)` }, { transform: `translate(${dx}px, ${dy}px) rotate(5deg)` }], opts),
-        b.current.animate([{ transform: "rotate(5deg)" }, { transform: `translate(${-dx / 2 - gr.width}px, ${-dy / 2 + lift}px) rotate(16deg)` }, { transform: `translate(${-dx}px, ${-dy}px) rotate(-4deg)` }], opts),
-      ];
-      await Promise.all(anims.current.map((a) => a.finished)).catch(() => {});
-      if (alive) setSwapped(true);
-    }, 600);
-    return () => {
-      alive = false;
-      clearTimeout(t);
-    };
-  }, []);
-  useLayoutEffect(() => {
-    if (swapped) anims.current.forEach((a) => a.cancel());
-  }, [swapped]);
-  const top = swapped ? { bg: C.teal, rot: -4, latin: "B", deva: "\u092C" } : { bg: C.magenta, rot: -4, latin: "G" };
-  const bottom = swapped ? { bg: C.magenta, rot: 5, latin: "G", deva: "\u091C" } : { bg: C.teal, rot: 5, latin: "B" };
-  return (
-    <div className="title-wrap">
-      <h1 className={`title ${swapped ? "done" : ""}`} aria-label="RABE GAITER" data-testid="app-title">
-        <span className="t-line" aria-hidden="true">RA<Tile tref={g} swapped={swapped} {...top} />E</span>
-        <span className="t-line" aria-hidden="true"><Tile tref={b} swapped={swapped} {...bottom} />AITER</span>
-      </h1>
-      {swapped && <Sticker bg={C.magenta} rot={-6} className="samjhe pop" data-testid="samjhe-sticker">samjhe samjhe? 😏</Sticker>}
-    </div>
-  );
-};
+export { Title } from "./Title";
 
 export const DreamInput = ({ value, onChange, slap, nudge, inputRef }) => (
   <label className="dream" data-testid="dream-field">

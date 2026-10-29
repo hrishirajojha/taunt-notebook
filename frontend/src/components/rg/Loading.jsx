@@ -27,7 +27,7 @@ export const Loading = ({ zz, characters, done }) => {
   const [face, text] = lines[i];
   return (
     <main className="takeover loading" style={{ background: C.teal }} data-testid="loading-screen" aria-live="polite">
-      <Frame zz={C.marigold} med={C.magenta} size={zz} />
+      <Frame zz={C.marigold} size={zz} />
       <div className="takeover-inner">
         <div className={`loading-hb ${done ? "done" : fill ? "filling" : ""}`}>
           <HealthBar label="LOADING..." color={C.marigold} value={done ? 100 : fill ? 90 : 0} testId="loading-bar" />
@@ -42,14 +42,15 @@ export const Loading = ({ zz, characters, done }) => {
   );
 };
 
-export const ErrorScreen = ({ zz, onRetry, onHome }) => (
+export const ErrorScreen = ({ zz, code, onRetry, onHome }) => (
   <main className="takeover" style={{ background: C.tomato }} data-testid="error-screen" role="alert">
-    <Frame zz={C.marigold} med={C.teal} size={zz} />
+    <Frame zz={C.marigold} size={zz} />
     <div className="takeover-inner">
       <p className="pixel err-label">ERROR 404: RISHTEDAAR</p>
       <MemeText as="p" className="loading-line err-line">{FALLBACK}</MemeText>
       <Pill className="pill-xl" onClick={onRetry} data-testid="retry-button">DUBARA TRY KAR →</Pill>
       <button type="button" className="link-sm" onClick={onHome} data-testid="error-home">ghar wapas</button>
+      {code && <p className="err-code" data-testid="error-code">code: {code}</p>}
     </div>
   </main>
 );

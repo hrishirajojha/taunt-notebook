@@ -11,6 +11,7 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
   const [nudge, setNudge] = useState(0);
   const [nudgeOn, setNudgeOn] = useState(false);
   const [screenShake, setScreenShake] = useState(false);
+  const [btnNudge, setBtnNudge] = useState(false);
   const inputRef = useRef(null);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
 
@@ -43,14 +44,17 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
   const submit = (e) => {
     e.preventDefault();
     if (!settings.dream.trim()) {
-      setAlert("dream");
-      setNudge((n) => n + 1);
-      setNudgeOn(false);
-      requestAnimationFrame(() => setNudgeOn(true));
-      setTimeout(() => setNudgeOn(false), 760);
       const el = inputRef.current;
-      el?.scrollIntoView({ block: "center", behavior: "smooth" });
       el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      setBtnNudge(true);
+      setTimeout(() => setBtnNudge(false), 1500);
+      setTimeout(() => {
+        setAlert("dream");
+        setNudge((n) => n + 1);
+        setNudgeOn(true);
+        setTimeout(() => setNudgeOn(false), 760);
+      }, 320);
       return;
     }
     if (settings.characters.length === 0) {
@@ -63,24 +67,22 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
 
   return (
     <main className={`home ${screenShake ? "shake-screen" : ""}`} data-testid="home-screen">
-      <Frame med={C.teal} fixed className="meds-back" />
       <Frame zz={C.magenta} size={zz} fixed />
       <form className="home-grid" onSubmit={submit} noValidate>
         <div className="home-left">
           <Title />
           <p className="tagline">bata kya banna hai. sabki tippadi hum pehle hi bata denge.</p>
           <DreamInput inputRef={inputRef} value={settings.dream} nudge={nudgeOn} onChange={(v) => { set("dream", v); setAlert((a) => (a === "dream" ? null : a)); }} slap={slap} />
+          {alert === "dream" && <FormAlert key={`d${nudge}`} text="pehle sapna toh likho bhai 😤" testId="dream-note" />}
           <QuickPicks onPick={pick} />
         </div>
         <div className="home-right">
           <FacePicker selected={settings.characters} onToggle={toggle} shake={shake} note={note} />
+          {alert === "chars" && <FormAlert text="kisi ko toh chuno bhai" testId="chars-note" />}
           <Mirchi level={settings.savage_level} onChange={level} />
           <PillGroup label="kaisa vibe chahiye?" name="vibe" options={VIBES} colors={VIBE_COLORS} value={settings.vibe} onChange={(v) => set("vibe", v)} />
           <PillGroup label="kis bhasha mein?" name="bhasha" options={LANGS} colors={LANG_COLORS} value={settings.language} onChange={(v) => set("language", v)} />
-          <div className="submit-wrap">
-            {alert && <FormAlert key={`${alert}-${nudge}`} text={alert === "dream" ? "pehle sapna toh likho bhai 😤" : "kisi ko toh chuno bhai"} testId={alert === "dream" ? "dream-note" : "chars-note"} />}
-            <button type="submit" className="pill pill-black pill-xl" data-testid="generate-button">TIPPADI LAAO →</button>
-          </div>
+          <button type="submit" className={`pill pill-black pill-xl ${btnNudge ? "shake-x" : ""}`} data-testid="generate-button">{btnNudge ? "PEHLE SAPNA LIKHO ↑" : "TIPPADI LAAO →"}</button>
           <HomeFooter />
         </div>
       </form>
