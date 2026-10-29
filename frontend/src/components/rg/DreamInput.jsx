@@ -16,7 +16,7 @@ const useAutoFit = (ref, value) => {
       const w = canvas.measureText(value.toLowerCase()).width + 10;
       const avail = el.clientWidth;
       if (w > avail) el.style.fontSize = `${Math.max(min, Math.floor((base * avail) / w))}px`;
-      el.style.height = `${el.scrollHeight}px`;
+      el.style.height = `${el.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)}px`;
     };
     fit();
     document.fonts.ready.then(fit);

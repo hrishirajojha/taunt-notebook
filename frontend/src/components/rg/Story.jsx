@@ -55,7 +55,7 @@ const Summary = ({ list, picks, settings, total, zz, onHome, onRegenAll, onShare
   const allTaunts = fights.flatMap((f) => f.rounds.map((r) => r.taunt));
   const paisa = allTaunts.reduce((n, t) => n + (t.match(/paisa/gi) || []).length, 0);
   const paisaFace = fights.find((f) => f.rounds.some((r) => /paisa/i.test(r.taunt)))?.character;
-  const top = fights.length ? mostSavage(fights, settings.savage_level) : list[0].character;
+  const top = fights.length ? mostSavage(fights, 3) : list[0].character;
   const first = list[0].character;
   return (
     <section className="slide summary-slide" style={{ background: C.ink }} data-testid="slide-summary">

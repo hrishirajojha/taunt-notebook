@@ -574,6 +574,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   .home-left { justify-content: center; }
   .home-right { gap: 30px; justify-content: center; }
   .tagline { font-size: 26px !important; max-width: 26ch; }
+  .qp-pill { font-size: 19px; min-height: 50px; padding: 6px 20px; }
   .dream-input { font-size: min(1em, calc((50vw - 140px) / 10)); }
   .dream-word { font-size: min(64px, calc((50vw - 140px) / 8.8)); }
 }

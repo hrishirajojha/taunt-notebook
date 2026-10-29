@@ -5,9 +5,9 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 
 ## Stack
 - React (CRA), FastAPI, MongoDB
-- OpenAI gpt-5.4-mini through the Emergent LLM key (fastest model tested, about 1.1-2.1s per character)
+- Generation: claude-opus-5-5 (strongest, about 8-16s per fight, runs in parallel). Quality check: gpt-5.4-mini, plus a regenerate once if the check fails. Both run through the Emergent LLM key.
 - html-to-image for the 1080x1920 share PNGs
-- Fonts are hosted locally in /public/fonts: Bowlby One, Schibsted Grotesk, Press Start 2P, and Yatra One (used only for the title tiles ब/ज/ग, the favicon and the og:image)
+- Fonts are hosted locally in /public/fonts: Bowlby One, Chango (home headings), Grandstander (body), Press Start 2P, and Yatra One (used only for the title tiles ब/ज/ग, the favicon and the og:image)
 
 ## Core rules (current)
 - **Fight length:** 1 or 2 rounds per character (50/50, decided per character at /api/session). 2 rounds go ROUND 1 then AAKHRI VAAR. 1 round is labelled EK HI VAAR.
@@ -41,6 +41,14 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
   - Mobile layout is stacked
 - Share card shows the recap. Corner medallions are removed everywhere. Like counts, RATIO and KAAT DO are removed.
 - Tests: /app/test_reports/iteration_2-4.json, all passing
+
+## Latest (Jun 2026)
+- Home is simplified to: title, tagline, dream input, 3 quick picks, vibe pills, button. Removed the mirchi slider, the bhasha pills and the faces grid.
+- Backend always uses savage level 3 and hinglish
+- Each session gets 3 random characters, so there are 5 progress segments
+- The dream input is an auto-fit textarea (min 28px mobile / 40px desktop) that wraps. It starts empty, and its underline turns magenta on focus.
+- New generation prompt with TAUNT/REPLIES rules and few-shot examples. The QC rejects 'bro thinks' from anyone except the Insta Commenter. Devanagari output is retried, then transliterated.
+- K.O. screen has a big lime "AGLA: [face] NAME →" button, outlined secondary pills, and a lime pulse on the nav arrow
 
 ## Backlog
 - P1: accessibility and reduced-motion pass across the story screens (focus outlines on every control, more aria labels)

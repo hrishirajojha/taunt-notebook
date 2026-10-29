@@ -1,0 +1,31 @@
+{
+  "summary": "Iteration 7 tested the simplified home, the auto-fitting dream input, random 3-character sessions and the QC hardening. BACKEND: pytest test_rabe_simplify_v8.py passed 11/11. POST /api/session with only {dream, vibe} returned 200 with 3 distinct random characters; 4 calls gave at least 2 different mixes. The Mongo doc stores savage_level=3 and language=hinglish. Explicit characters are kept. An empty dream or an unknown character returns 422. POST /api/regenerate with only {dream, vibe, character, rounds} returned 200 (live Boss fight, no 'bro thinks'). Extra 'characters' in the regenerate body are ignored (200). Unit: check_fight on a Boss fight containing 'Bro thinks' returns (False, 'only the Insta Commenter says bro thinks') with LlmChat call_count 0. For the Insta Commenter the fight goes to the LLM. The string 'true' or a missing key counts as a fail (strict True). CHECK_PROMPT contains the character voices. 'qc ok <char> Xs' INFO lines appear in backend.err.log. FRONTEND (375x812, 390x844, 1440x900, 800): no char-*, mirchi-* or bhasha-* elements. There are exactly 3 picks (shayar, youtuber, startup founder) and 4 vibe pills. dream-input is a TEXTAREA with an empty value and no placeholder. There is no horizontal scroll (docSW == docCW). Focus: outline none, border-top 0, box-shadow none, border-bottom rgb(228,0,124) magenta. Auto-fit at 375: stand-up comedian 28px, 1 line; startup founder 30.45px, 1 line; professional gamer 28px, 2 lines; a 38-char dream 28px, 3 lines. At 1440: 51px / 58px / 49px, then 40px with 2 lines for the 38-char dream. scrollWidth == clientWidth in every case. Resizing 1440->375->1440->800 refits (49 -> 28 -> 49 -> 56px). Enter submits and goes to slide-intro. Empty submit: dream-note 'pehle sapna toh likho bhai 😤' appears just below the dream field; the button reads 'PEHLE SAPNA LIKHO ↑' and changes back to 'TIPPADI LAAO →' within 1.8s. The note disappears on typing and on a quick-pick click (value becomes 'shayar'). Session: the intro shows 3 face avatars, ready-sticker '3 log ready hain' and 5 progress segments. The POST /api/session body is {dream, vibe, characters:[3 distinct]} with no savage_level or language. Two runs gave [Dost, Papa, Rishtedaar] and [Insta Commenter, Kaam Waali Didi, Boss]. One real fight (Boss) was played to K.O. / BOLTI BAND; next-button 'AGLA: PAPA →' worked with no error. All /fight calls returned 200. Layout: mobile is one column with 32px row gaps; desktop is two columns, and both columns are vertically centred (centre ≈ 450px).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Story summary (mostSavage)", "issue": "Story.jsx calls mostSavage(fights, settings.savage_level), but settings (the sent payload) no longer has savage_level. score = len*undefined = NaN, and NaN > -1 is false, so the 'most savage' character is always fights[0]. Pass 3, or drop the level from the score.", "selector": "[data-testid=slide-summary]", "priority": "MEDIUM"},
+      {"component": "DreamInput useAutoFit", "issue": "el.style.height = scrollHeight ignores the 6px border-bottom (box-sizing border-box). As a result clientHeight is always 6px less than scrollHeight (e.g. 38 vs 44), so the textarea has 6px of vertical scroll. Text was not visibly clipped (only bottom padding is hidden), but a caret or wheel could scroll it. Use scrollHeight + borderTop + borderBottom.", "selector": "[data-testid=dream-input]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home 375x812", "issues": ["A 38-40 char dream wraps to 3 lines at 28px (the spec says about 2 lines). This is acceptable given the 28px minimum.", "TIPPADI LAAO (top 815px) is just below the fold at 812px tall, so on first load the main CTA is not visible."]},
+      {"screen": "Home 1440x900", "issues": ["The quick-pick pills (15px text) look small next to the 58-72px dream/MUJHE type."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_simplify_v8.py", "/app/test_reports/pytest/pytest_results_v8.xml"],
+  "action_items": [
+    "Fix mostSavage in Story.jsx: settings.savage_level is undefined now, so the result is always the first fighter (use 3 or drop the multiplier)",
+    "useAutoFit: add the vertical border widths when setting the height so the textarea has no inner vertical scroll"
+  ],
+  "critical_code_review_comments": [
+    "FightSlide regenerate sends {...settings}, which includes 'characters'. The backend ignores it, but sending only the needed fields is cleaner.",
+    "Backend most_savage multiplies by savage_level, which is constant now; the multiplier is a no-op.",
+    "useAutoFit measures with canvas at weight 400 'Bowlby One' plus 10px of slack. text-shadow is about 3px per side, so the estimate is close enough; no overflow was seen."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_simplify_v8.py (new)"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of requested checks; 1 medium bug found in summary logic"},
+  "seed_data_creation": "About 8 TEST_ sessions and 2 regenerate logs, plus 3 'singer' UI sessions.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Fight slide testids: slide-<slug>, taunt-text, reply-smart/reply-savage, ko-label, next-button. Intro: fight-button, ready-sticker, story-progress (5 children). Live regenerate takes about 10-15s each."
+}
