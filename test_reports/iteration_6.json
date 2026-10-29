@@ -1,0 +1,30 @@
+{
+  "summary": "Iteration 6 tested reply quality, the QC step and the roman() fix. BACKEND pytest test_rabe_quality_v7.py: 14/14 passed. (a) Live: 8/8 POST /api/regenerate returned 200 (Boss x2, Insta Commenter, Papa x2, Mummy, Dost, Teacher; all 4 vibes incl. 3 sarcasm; rounds 1 and 2; 2 lose cases with a counter). Each had the right round count, no Devanagari, no em/en dashes, and 'bro thinks' only from the Insta Commenter. Manual quality judgement: 8/8 fights (34/34 lines) pass. Every taunt is in the character's voice (Boss: appraisal/deadline/leave; Papa: rent/WiFi bill; Mummy: Sharma aunty; Teacher: toppers; Dost: 'Bhai tu?'/noob). Every reply is from the user, addresses the character (sir/Papa/Mummy/Ma'am/bhai) and flips a word from the taunt (riyaaz, rent, Ludo, WiFi, valuation, leave). No bad examples. Latency was 8.5-17.6s per fight; one Papa fight took 29.8s because attempt 1 hit PARSE_FAIL. (b) Unit: check_fight returns ok=False with the problem text when a mocked field is false, True when all fields are true, and (True,'') on an exception or timeout. ask_fight regenerates once with a note that contains the reason. (c) roman('बेटा पहले सरकारी नौकरी कर। शायरी चलती नहीं') has no '|' and contains 'shayari' and 'nahin'. Logs: 'fight ok ... model=claude-opus-5-5' appears for every fight. 'quality check FAILED' appears 0 times and 'quality check skipped' 0 times, over about 30 fights. IMPORTANT finding: the live CHECK_MODEL (gpt-5.4-mini) almost never catches the exact bugs the user reported. Probe (5 runs each): Boss taunt 'Bro thinks wo singer ban jayega lol' passed 5/5 times (raw output was voice:true, and voice:false appeared only once in 6 raw calls). Replies spoken by Papa ('Beta, pehle naukri dhoondh...') passed 4/5 times. Only off-topic replies were caught (5/5). parse_json and the bad-round logic are correct; the problem is the model's judgement. So the quality improvement comes from the new SYSTEM_PROMPT + Opus, not from the QC gate. FRONTEND real run at 390x844, no mocks: dream 'singer' with the 4 default characters. slide-intro appeared immediately (0.0s); tapping fight-button at once showed loading-screen ('MUMMY CHAPPAL DHOOND RAHI HAIN...'), not the error screen. The first fight (Papa, 1 round) appeared at 14.6s. Savage reply led to K.O. / BOLTI BAND, with next-button 'AGLA: MUMMY'; clicking it caused no error. 4 /fight calls all returned 200.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "check_fight (QC)", "issue": "Low sensitivity: gpt-5.4-mini passes a Boss taunt with 'bro thinks' (5/5) and replies written in the character's voice (4/5). In ~30 real fights the QC has never failed, so the regenerate path is effectively dead code for the reported bug types. Suggestions: add a deterministic rule ('bro thinks' in a taunt when character != Insta Commenter -> fail); put the CHARACTER VOICES list and the dream in CHECK_PROMPT; ask per reply 'who is speaking: user or character?' as an explicit field; or use a stronger check model (e.g. claude sonnet / gpt-5.x full)."},
+      {"endpoint": "gen_fight", "issue": "PARSE_FAIL on attempt 1 in 2 of about 30 Opus fights (Mummy and Papa, 2 rounds, ~16-18s each). That adds ~11-17s (one /regenerate took 29.8s). The log truncates the reply at 200 chars, so the root cause is unknown. Log the full reply on PARSE_FAIL to diagnose (likely unescaped quotes or truncation)."},
+      {"endpoint": "check_fight logging", "issue": "QC passes are not logged, so you can't confirm from backend.err.log that the check ran for each fight (only failures/skips are logged). Add an INFO 'qc ok <char> %.2fs' line. The timing shows ~1s extra per fight, so it does run."},
+      {"endpoint": "check_fight", "issue": "r.get(k, True) is not False: a missing key or a string 'false' counts as a pass. Minor robustness issue."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_rabe_quality_v7.py", "/app/backend/tests/probe_check_live.py", "/app/test_reports/pytest/pytest_results_v7.xml", "/app/test_reports/pytest/live_fights_v7.jsonl"],
+  "action_items": [
+    "Strengthen the QC: add a regex rule for 'bro thinks' from characters other than the Insta Commenter, add the character voices and the dream to CHECK_PROMPT, and consider a stronger CHECK_MODEL. Currently it does not catch wrong-voice taunts or character-voiced replies.",
+    "Log the full LLM reply on PARSE_FAIL to find out why Opus sometimes returns unparseable JSON (2/30)",
+    "Add a log line for QC passes so each check is visible"
+  ],
+  "critical_code_review_comments": [
+    "check_fight body omits the dream and the character voice definitions, so the checker cannot judge 'voice' well",
+    "ask_fight: if the regenerated fight also fails it is not re-checked. That is acceptable, but the second fight is returned blind.",
+    "No QC rule-based guard exists even for cheap deterministic checks (bro thinks, dashes)"
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_quality_v7.py (new)", "/app/backend/tests/probe_check_live.py (new, live QC probe)"],
+  "success_rate": {"backend": "100% (14/14 pytest); 8/8 live fights judged good; QC sensitivity to the reported bugs is about 10-20%", "frontend": "100%"},
+  "seed_data_creation": "None. The live runs created about 8 regenerate logs and 1 session (dream 'singer').",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live outputs are in /app/test_reports/pytest/live_fights_v7.jsonl. Running server-importing scripts directly can hang on exit (motor/litellm threads); end them with os._exit(0) or wrap them in timeout. pytest-xdist is not active, so live tests run sequentially (~125s for 8). To test QC sensitivity, run probe_check_live.py with check_fight on handcrafted bad fights."
+}

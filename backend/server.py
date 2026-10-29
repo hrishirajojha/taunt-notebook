@@ -119,9 +119,9 @@ ERR = "rishtedaar abhi busy hain, dubara try kar"
 
 class Settings(BaseModel):
     dream: str = Field(min_length=1, max_length=40)
-    savage_level: int = Field(ge=1, le=5)
+    savage_level: int = Field(default=3, ge=1, le=5)
     vibe: Vibe
-    language: Language
+    language: Language = "hinglish"
 
     @field_validator("dream")
     @classmethod
@@ -133,7 +133,7 @@ class Settings(BaseModel):
 
 
 class GenerateIn(Settings):
-    characters: List[str] = Field(min_length=1, max_length=4)
+    characters: List[str] = Field(default_factory=lambda: random.sample(CHARACTERS, 3), min_length=1, max_length=4)
 
     @field_validator("characters")
     @classmethod
@@ -287,18 +287,24 @@ def to_fight(data, character, lose, n):
     return Fight(character=character, rounds=clean, outcome="lose" if lose else "win", counter=counter)
 
 
-CHECK_PROMPT = """You review a comic argument between a CHARACTER and the USER. For each round answer strictly:
+CHECK_PROMPT = """You review a comic argument between a CHARACTER and the USER (who shared a dream).
+Character voices: Papa = paisa and stability; Mummy = worries and compares; Chacha = brags about his kid abroad; Dost = roasts with nicknames; Sharma Ji = his son; Kaam Waali Didi = cheeky, street-smart; Rishtedaar = shaadi kab; Ex = passive-aggressive; Boss = meetings, deadlines, appraisals; Dadi = sweet but savage; Teacher = toppers; Insta Commenter = 'bro thinks'.
+Be strict. For each round answer:
 voice: is the taunt spoken by the character, in that character's own voice (only the Insta Commenter says 'bro thinks')?
 smart / savage: is that reply spoken BY THE USER TO the character (not sounding like the character), does it directly respond to that taunt, and does it make sense on its own?
 Return ONLY JSON: {"rounds":[{"voice":true,"smart":true,"savage":true}],"problem":"short note or empty"}"""
 
 
 async def check_fight(f):
+    if f.character != "Insta Commenter" and any("bro thinks" in r.taunt.lower() for r in f.rounds):
+        return False, "only the Insta Commenter says bro thinks"
     body = json.dumps({"character": f.character, "rounds": [r.model_dump() for r in f.rounds]}, ensure_ascii=False)
+    t0 = time.monotonic()
     try:
         chat = LlmChat(api_key=LLM_KEY, session_id=str(uuid.uuid4()), system_message=CHECK_PROMPT).with_model(*CHECK_MODEL).with_params(max_tokens=300)
         out = parse_json(await asyncio.wait_for(chat.send_message(UserMessage(text=body)), CHECK_TIMEOUT) or "")
-        bad = [i for i, r in enumerate(out.get("rounds") or []) if not all(r.get(k, True) is not False for k in ("voice", "smart", "savage"))]
+        bad = [i for i, r in enumerate(out.get("rounds") or []) if not all(r.get(k) is True for k in ("voice", "smart", "savage"))]
+        logger.info("qc %s %s %.2fs", "ok" if not bad else "bad", f.character, time.monotonic() - t0)
         return not bad, str(out.get("problem") or "")
     except Exception as e:
         logger.warning("quality check skipped for %s: %s", f.character, e)
@@ -346,7 +352,7 @@ async def gen_fight(s, character, lose, n, fresh=False, note=""):
         except Exception as e:
             status = getattr(e, "status_code", None)
             code = f"LLM_{status}" if status else "LLM_ERROR"
-        logger.warning("fight fail %s attempt=%d code=%s %.2fs | %r", character, attempt + 1, code, time.monotonic() - t0, str(reply)[:200])
+        logger.warning("fight fail %s attempt=%d code=%s %.2fs | %r", character, attempt + 1, code, time.monotonic() - t0, str(reply) if code == "PARSE_FAIL" else str(reply)[:200])
     raise FightError(code)
 
 

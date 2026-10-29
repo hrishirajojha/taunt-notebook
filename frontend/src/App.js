@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "@/App.css";
-import { CHARACTERS, DEFAULT_SETTINGS, cleanFight, createSession, errorCode, fetchFight } from "@/lib/rabe";
+import { CHARACTERS, DEFAULT_SETTINGS, FIGHTERS, cleanFight, createSession, errorCode, fetchFight, shuffle } from "@/lib/rabe";
 import Home from "@/components/rg/Home";
 import { ErrorScreen } from "@/components/rg/Loading";
 import Story from "@/components/rg/Story";
@@ -80,7 +80,7 @@ export default function App() {
     else if (all.length && all.every((x) => x.status === "failed")) fail(all[0].code || "ALL_FAILED");
   }, [fights, screen, sent]);
 
-  const submit = () => run({ ...settings, dream: settings.dream.trim(), characters: CHARACTERS.filter((c) => settings.characters.includes(c)) });
+  const submit = () => run({ dream: settings.dream.trim(), vibe: settings.vibe, characters: shuffle(CHARACTERS).slice(0, FIGHTERS) });
   const home = () => {
     token.current += 1;
     clearTimeout(failTimer.current);

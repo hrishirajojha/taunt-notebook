@@ -13,20 +13,14 @@ export const C = {
 };
 
 export const CHARACTERS = ["Papa", "Mummy", "Dost", "Chacha", "Sharma Ji", "Kaam Waali Didi", "Rishtedaar", "Ex", "Boss", "Dadi", "Teacher", "Insta Commenter"];
-export const SHORT = { "Kaam Waali Didi": "didi", "Insta Commenter": "insta wala" };
 export const CHAR_COLOR = {
   Papa: C.blue, Mummy: C.pink, Dost: C.lime, Chacha: C.tangerine, "Sharma Ji": C.lilac, "Kaam Waali Didi": C.tomato,
   Rishtedaar: C.marigold, Ex: C.pink, Boss: C.blue, Dadi: C.lilac, Teacher: C.lime, "Insta Commenter": C.cyan,
 };
-export const TILT = { Papa: -4, Mummy: 3, Dost: -2, Chacha: 5, "Sharma Ji": -5, "Kaam Waali Didi": 2, Rishtedaar: -3, Ex: 4, Boss: -1, Dadi: 3, Teacher: -4, "Insta Commenter": 2 };
-export const PICKS = ["shayar", "youtuber", "startup founder", "singer", "filmmaker", "stand-up comedian", "influencer", "artist", "gamer"];
+export const PICKS = ["shayar", "youtuber", "startup founder"];
 export const PICK_COLORS = [C.magenta, C.blue, C.teal, C.lime];
 export const VIBES = ["desi drama", "sarcasm", "meme", "trash talk"];
-export const LANGS = ["hinglish", "zyada hindi", "zyada english"];
-export const MAX_CHARS = 4;
-export const LEVELS = { 1: "pyaar se", 2: "thoda tadka", 3: "seedha seedha", 4: "full kir kir", 5: "lanka laga do 💀" };
 export const VIBE_COLORS = { "desi drama": [C.magenta, C.cream], sarcasm: [C.blue, C.cream], meme: [C.lime, C.ink], "trash talk": [C.teal, C.cream] };
-export const LANG_COLORS = { hinglish: [C.tangerine, C.ink], "zyada hindi": [C.lilac, C.ink], "zyada english": [C.cyan, C.ink] };
 export const LOADING_LINES = [
   ["Papa", "papa ko bata rahe hain..."], ["Chacha", "chacha canada se call kar rahe hain..."], ["Sharma Ji", "sharma ji report card dhoond rahe hain..."],
   ["Rishtedaar", "rishtedaar group pe forward kar rahe hain..."], ["Mummy", "mummy chappal dhoond rahi hain..."], ["Dadi", "dadi ne chasma lagaya..."],
@@ -36,7 +30,8 @@ export const LOADING_LINES = [
 export const DMG = { smart: 40, savage: 55 };
 export const roundLabel = (n, i) => (n === 1 ? "EK HI VAAR" : i === n - 1 ? "AAKHRI VAAR" : "ROUND 1");
 export const FALLBACK = "rishtedaar abhi busy hain, dubara try kar";
-export const DEFAULT_SETTINGS = { dream: "", characters: ["Papa", "Mummy", "Dost", "Chacha"], savage_level: 3, vibe: "desi drama", language: "hinglish" };
+export const DEFAULT_SETTINGS = { dream: "", vibe: "desi drama" };
+export const FIGHTERS = 3;
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const REDUCED = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
