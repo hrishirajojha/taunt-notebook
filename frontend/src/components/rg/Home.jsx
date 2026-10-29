@@ -1,31 +1,36 @@
-import { useState } from "react";
-import { C, CHARACTERS, LANGS, VIBES } from "../../lib/rabe";
+import { useRef, useState } from "react";
+import { C, CHARACTERS, LANGS, LANG_COLORS, MAX_CHARS, VIBES, VIBE_COLORS } from "../../lib/rabe";
 import { Frame } from "./Signature";
-import { DreamInput, FacePicker, HomeFooter, KirKir, PillGroup, QuickPicks, Title } from "./HomeParts";
+import { DreamInput, FacePicker, FormAlert, HomeFooter, Mirchi, PillGroup, QuickPicks, Title } from "./HomeParts";
 
 export default function Home({ settings, setSettings, onSubmit, zz }) {
   const [slap, setSlap] = useState(false);
   const [shake, setShake] = useState(null);
   const [note, setNote] = useState("");
-  const [dreamNote, setDreamNote] = useState("");
+  const [alert, setAlert] = useState(null);
+  const [nudge, setNudge] = useState(0);
+  const [nudgeOn, setNudgeOn] = useState(false);
   const [screenShake, setScreenShake] = useState(false);
+  const inputRef = useRef(null);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
 
   const pick = (p) => {
     set("dream", p);
+    setAlert((a) => (a === "dream" ? null : a));
     setSlap(false);
     requestAnimationFrame(() => setSlap(true));
     setTimeout(() => setSlap(false), 320);
   };
   const toggle = (c) => {
     const has = settings.characters.includes(c);
-    if (!has && settings.characters.length >= 6) {
+    if (!has && settings.characters.length >= MAX_CHARS) {
       setShake(c);
-      setNote("bas kar, 6 kaafi hai 😭");
+      setNote(`bas kar, ${MAX_CHARS} kaafi hai 😭`);
       setTimeout(() => setShake(null), 450);
       return;
     }
     setNote("");
+    if (!has) setAlert((a) => (a === "chars" ? null : a));
     set("characters", has ? settings.characters.filter((x) => x !== c) : CHARACTERS.filter((x) => x === c || settings.characters.includes(x)));
   };
   const level = (v) => {
@@ -35,13 +40,22 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
       setTimeout(() => setScreenShake(false), 420);
     }
   };
-  const none = settings.characters.length === 0;
   const submit = (e) => {
     e.preventDefault();
-    if (none) return;
     if (!settings.dream.trim()) {
-      setDreamNote("pehle sapna toh likh bhai ✍️");
-      document.querySelector('[data-testid="dream-input"]')?.focus();
+      setAlert("dream");
+      setNudge((n) => n + 1);
+      setNudgeOn(false);
+      requestAnimationFrame(() => setNudgeOn(true));
+      setTimeout(() => setNudgeOn(false), 760);
+      const el = inputRef.current;
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      el?.focus({ preventScroll: true });
+      return;
+    }
+    if (settings.characters.length === 0) {
+      setAlert("chars");
+      document.getElementById("fp-title")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
     onSubmit();
@@ -55,18 +69,18 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
         <div className="home-left">
           <Title />
           <p className="tagline">bata kya banna hai. sabki tippadi hum pehle hi bata denge.</p>
-          <DreamInput value={settings.dream} onChange={(v) => { set("dream", v); setDreamNote(""); }} slap={slap} />
-          {dreamNote && <p className="dream-note" role="alert" data-testid="dream-note">{dreamNote}</p>}
-          <QuickPicks onPick={(p) => { pick(p); setDreamNote(""); }} />
+          <DreamInput inputRef={inputRef} value={settings.dream} nudge={nudgeOn} onChange={(v) => { set("dream", v); setAlert((a) => (a === "dream" ? null : a)); }} slap={slap} />
+          <QuickPicks onPick={pick} />
         </div>
         <div className="home-right">
           <FacePicker selected={settings.characters} onToggle={toggle} shake={shake} note={note} />
-          <KirKir level={settings.savage_level} onChange={level} />
-          <PillGroup label="vibe" name="vibe" options={VIBES} value={settings.vibe} onChange={(v) => set("vibe", v)} />
-          <PillGroup label="bhasha" name="bhasha" options={LANGS} value={settings.language} onChange={(v) => set("language", v)} />
-          <button type="submit" className="pill pill-black pill-xl" disabled={none} data-testid="generate-button">
-            {none ? "kisi ko toh chuno bhai" : "TIPPADI LAAO →"}
-          </button>
+          <Mirchi level={settings.savage_level} onChange={level} />
+          <PillGroup label="kaisa vibe chahiye?" name="vibe" options={VIBES} colors={VIBE_COLORS} value={settings.vibe} onChange={(v) => set("vibe", v)} />
+          <PillGroup label="kis bhasha mein?" name="bhasha" options={LANGS} colors={LANG_COLORS} value={settings.language} onChange={(v) => set("language", v)} />
+          <div className="submit-wrap">
+            {alert && <FormAlert key={`${alert}-${nudge}`} text={alert === "dream" ? "pehle sapna toh likho bhai 😤" : "kisi ko toh chuno bhai"} testId={alert === "dream" ? "dream-note" : "chars-note"} />}
+            <button type="submit" className="pill pill-black pill-xl" data-testid="generate-button">TIPPADI LAAO →</button>
+          </div>
           <HomeFooter />
         </div>
       </form>

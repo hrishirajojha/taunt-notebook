@@ -2,8 +2,9 @@ import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const generate = (p) => axios.post(`${API}/generate`, p, { timeout: 120000 }).then((r) => r.data);
-export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 120000 }).then((r) => r.data);
+export const createSession = (p) => axios.post(`${API}/session`, p, { timeout: 15000 }).then((r) => r.data);
+export const fetchFight = (p) => axios.post(`${API}/fight`, p, { timeout: 60000 }).then((r) => r.data);
+export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 90000 }).then((r) => r.data);
 
 export const C = {
   marigold: "#FFB400", magenta: "#E4007C", teal: "#00A19A", lime: "#D4FF3A", blue: "#2F5BFF", tomato: "#FF3B2F",
@@ -21,15 +22,30 @@ export const PICKS = ["shayar", "youtuber", "startup founder", "singer", "filmma
 export const PICK_COLORS = [C.magenta, C.blue, C.teal, C.lime];
 export const VIBES = ["desi drama", "sarcasm", "meme", "trash talk"];
 export const LANGS = ["hinglish", "zyada hindi", "zyada english"];
-export const LEVELS = { 1: "pyaar se", 2: "thoda thoda", 3: "seedha seedha", 4: "full kir kir", 5: "lanka laga do 💀" };
-export const LOADING_LINES = ["PAPA KO BATA RAHE HAIN...", "CHACHA CANADA SE CALL KAR RAHE HAIN...", "SHARMA JI REPORT CARD DHOOND RAHE HAIN...", "RISHTEDAAR GROUP PE FORWARD KAR RAHE HAIN..."];
+export const MAX_CHARS = 4;
+export const LEVELS = { 1: "pyaar se", 2: "thoda tadka", 3: "seedha seedha", 4: "full kir kir", 5: "lanka laga do 💀" };
+export const VIBE_COLORS = { "desi drama": [C.magenta, C.cream], sarcasm: [C.blue, C.cream], meme: [C.lime, C.ink], "trash talk": [C.teal, C.cream] };
+export const LANG_COLORS = { hinglish: [C.tangerine, C.ink], "zyada hindi": [C.lilac, C.ink], "zyada english": [C.cyan, C.ink] };
+export const LOADING_LINES = [
+  ["Papa", "papa ko bata rahe hain..."], ["Chacha", "chacha canada se call kar rahe hain..."], ["Sharma Ji", "sharma ji report card dhoond rahe hain..."],
+  ["Rishtedaar", "rishtedaar group pe forward kar rahe hain..."], ["Mummy", "mummy chappal dhoond rahi hain..."], ["Dadi", "dadi ne chasma lagaya..."],
+  ["Boss", "boss ne meeting bula li..."], ["Ex", "ex ne story dekh li 👀"], ["Dost", "dost screenshot le raha hai..."],
+  ["Teacher", "teacher register khol rahi hain..."], ["Kaam Waali Didi", "didi ne earphone nikaal diye..."], ["Insta Commenter", "insta commenter typing..."],
+];
+export const DMG = { smart: 30, savage: 40 };
+export const ROUND_LABELS = ["ROUND 1", "ROUND 2", "AAKHRI VAAR"];
 export const FALLBACK = "rishtedaar abhi busy hain, dubara try kar";
 export const DEFAULT_SETTINGS = { dream: "", characters: ["Papa", "Mummy", "Dost", "Chacha"], savage_level: 3, vibe: "desi drama", language: "hinglish" };
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const REDUCED = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const noDash = (s) => String(s).replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/^,\s*/, "").trim();
-export const cleanReaction = (r) => ({ ...r, line: noDash(r.line), comeback: noDash(r.comeback) });
+export const cleanFight = (f) => ({
+  ...f,
+  counter: f.counter ? noDash(f.counter) : null,
+  rounds: f.rounds.map((r) => ({ taunt: noDash(r.taunt), smart: noDash(r.smart), savage: noDash(r.savage) })),
+});
+export const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 
 // background colour -> zig-zag + medallion colours
 export const frameFor = (bg) => ({
@@ -37,21 +53,32 @@ export const frameFor = (bg) => ({
   med: bg === C.magenta || bg === C.pink ? C.teal : C.magenta,
 });
 
-export const splitHalf = (line) => {
-  const w = line.split(" ");
-  const k = Math.ceil(w.length / 2);
-  return [w.slice(0, k), w.slice(k)];
+export const fightDone = (picks) => picks.length >= 3;
+export const damageOf = (fight, picks) => picks.reduce((n, k, i) => n + (i === 2 && fight.outcome === "lose" ? 0 : DMG[k]), 0);
+export const enemyHp = (fight, picks) => {
+  if (picks.length >= 3) return fight.outcome === "lose" ? 15 : 0;
+  return 100 - picks.reduce((n, k) => n + DMG[k], 0);
 };
+export const mostSavage = (fights, level) =>
+  fights.reduce((best, f) => {
+    const score = f.rounds.reduce((n, r) => n + r.taunt.length, 0) * level;
+    return score > best.score ? { name: f.character, score } : best;
+  }, { name: fights[0]?.character, score: -1 }).name;
 
-export const parseLikes = (s) => {
-  const m = String(s).match(/^([\d.]+)\s*([kKmM]?)/);
-  if (!m) return 0;
-  return parseFloat(m[1]) * ({ k: 1e3, m: 1e6 }[m[2].toLowerCase()] || 1);
+export const copyText = (fight, picks) => {
+  const name = fight.character;
+  const lines = [];
+  fight.rounds.slice(0, Math.min(3, picks.length + 1)).forEach((r, i) => {
+    lines.push(`${name}: "${r.taunt}"`);
+    if (picks[i]) lines.push(`Main: "${r[picks[i]]}"`);
+  });
+  if (fightDone(picks)) {
+    if (fight.outcome === "lose") lines.push(`${name}: "${fight.counter}"`, "TERI BOLTI BAND!");
+    else lines.push("BOLTI BAND!");
+  }
+  lines.push("via rabe gaiter");
+  return noDash(lines.join("\n")).replace(/[\u2014\u2013]/g, ",");
 };
-export const fmtLikes = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}m` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : `${Math.round(n)}`).replace(".0", "");
-
-export const copyText = (r, revealed) =>
-  `${r.character}: "${r.line}"${revealed ? `\nMera jawab: "${r.comeback}"` : ""}\nvia rabe gaiter`;
 
 export async function copyToClipboard(text) {
   try {
