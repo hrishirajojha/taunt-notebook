@@ -1,111 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "@/App.css";
-import { CHARACTERS, DEFAULT_FORM, FALLBACK, cleanReaction, generate } from "@/lib/rabe";
-import { useViewport } from "@/lib/hooks";
-import { Paper } from "@/components/notebook/Paper";
-import { Logo } from "@/components/notebook/Logo";
-import { InputForm } from "@/components/notebook/InputForm";
-import { InkBleedDefs, Writing } from "@/components/notebook/Marks";
-import { EdgeDecor, LeftDoodles, RightDoodles } from "@/components/notebook/Doodles";
-import { ExampleRegister } from "@/components/notebook/Example";
-import Register from "@/components/notebook/Register";
+import { CHAR_COLOR, CHARACTERS, DEFAULT_SETTINGS, frameFor, generate, cleanReaction } from "@/lib/rabe";
+import Home from "@/components/rg/Home";
+import { ErrorScreen, Loading } from "@/components/rg/Loading";
+import CharacterSlide from "@/components/rg/CharacterSlide";
+import { Frame } from "@/components/rg/Signature";
 
-const RegisterTitle = () => <h2 className="title-sm" data-testid="register-title">Tippadi Register</h2>;
+const useWide = () => {
+  const q = "(min-width: 1200px)";
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setWide(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return wide;
+};
 
 export default function App() {
-  const vp = useViewport();
-  const [form, setForm] = useState(DEFAULT_FORM);
-  const [note, setNote] = useState("");
+  const wide = useWide();
+  const zz = wide ? 34 : 26;
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [screen, setScreen] = useState("home");
   const [result, setResult] = useState(null);
-  const [genKey, setGenKey] = useState(0);
-  const [screen, setScreen] = useState("input");
-  const [dir, setDir] = useState("none");
-  const [loading, setLoading] = useState(false);
-  const [busyAll, setBusyAll] = useState(false);
-  const [allError, setAllError] = useState("");
-  const [panna, setPanna] = useState(1);
+  const [idx, setIdx] = useState(0);
+  const [sent, setSent] = useState(null);
 
-  const run = async (settings, fromRegister) => {
-    const setBusy = fromRegister ? setBusyAll : setLoading;
-    setBusy(true);
-    setNote("");
-    setAllError("");
+  const run = async () => {
+    const payload = { ...settings, dream: settings.dream.trim(), characters: CHARACTERS.filter((c) => settings.characters.includes(c)) };
+    setSent(payload);
+    setScreen("loading");
     try {
-      const d = await generate(settings);
-      setResult({ reactions: d.reactions.map(cleanReaction), settings });
-      setGenKey((k) => k + 1);
-      if (!vp.isSpread && !fromRegister) {
-        setDir("fwd");
-        setScreen("register");
-        window.scrollTo(0, 0);
-      }
+      const d = await generate(payload);
+      setResult({ ...d, reactions: d.reactions.map(cleanReaction) });
+      setIdx(0);
+      setScreen("story");
     } catch {
-      if (fromRegister) setAllError(FALLBACK);
-      else setNote(FALLBACK);
-    } finally {
-      setBusy(false);
+      setScreen("error");
     }
   };
+  const home = () => setScreen("home");
 
-  const submit = () => {
-    const dream = form.dream.trim();
-    if (!dream) return setNote("pehle sapna toh likh, phir taane aayenge.");
-    if (!form.characters.length) return setNote("kam se kam ek banda toh chun.");
-    const characters = CHARACTERS.filter((c) => form.characters.includes(c));
-    return run({ ...form, dream, characters }, false);
-  };
-
-  const fresh = () => {
-    setForm(DEFAULT_FORM);
-    setResult(null);
-    setNote("");
-    setAllError("");
-    setPanna((p) => p + 2);
-    if (!vp.isSpread) {
-      setDir("back");
-      setScreen("input");
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const mobileExample = !vp.isSpread && !result ? (
-    <>
-      <div className="gap" />
-      <ExampleRegister />
-    </>
-  ) : null;
-
-  const inputPage = (
-    <Paper key="input" id="input-page" title={<Logo />} panna={panna} minRows={vp.minRows} footer={!vp.isSpread} decor={<LeftDoodles />} className={`left turn-${dir}`}>
-      <InputForm form={form} setForm={setForm} onSubmit={submit} loading={loading} note={note} setNote={setNote} after={mobileExample} />
-    </Paper>
-  );
-
-  const registerBody = loading ? (
-    <Writing text="ruk, likh raha hu..." testId="register-loading" />
-  ) : result ? (
-    <Register key={genKey} result={result} panna={panna + 1} busyAll={busyAll} allError={allError} onNew={fresh} onRegenAll={() => run(result.settings, true)} />
-  ) : (
-    <ExampleRegister />
-  );
-
-  const registerPage = (
-    <Paper key="register" id="register-page" title={<RegisterTitle />} panna={panna + 1} minRows={vp.minRows} decor={<RightDoodles />} className={`right turn-${dir}`}>
-      {registerBody}
-    </Paper>
-  );
-
-  return (
-    <main className={`desk ${vp.isSpread ? "spread-desk" : "single"}`} data-testid="desk">
-      <InkBleedDefs />
-      {vp.isSpread ? (
-        <div className="spread">
-          {inputPage}
-          {registerPage}
-          <span className="spine" aria-hidden="true" />
+  if (screen === "loading") return <Loading zz={zz} />;
+  if (screen === "error") return <ErrorScreen zz={zz} onRetry={run} onHome={home} />;
+  if (screen === "story" && result) {
+    const r = result.reactions[idx];
+    const bg = CHAR_COLOR[r.character];
+    const f = frameFor(bg);
+    const next = () => (idx + 1 < result.reactions.length ? setIdx(idx + 1) : home());
+    const update = (nr) => setResult((res) => ({ ...res, reactions: res.reactions.map((x, i) => (i === idx ? nr : x)) }));
+    return (
+      <main className="story" style={{ background: bg }} data-testid="story-screen">
+        <Frame zz={f.zz} med={f.med} size={zz} />
+        <div className="story-card">
+          <CharacterSlide key={`${idx}-${r.line}`} reaction={r} index={idx} total={result.reactions.length} settings={sent} zz={26} onNext={next} onUpdate={update} />
+          <button type="button" className="close-x" onClick={home} aria-label="close, wapas ghar" data-testid="close-story">×</button>
         </div>
-      ) : screen === "register" && result ? registerPage : inputPage}
-      <EdgeDecor spread={vp.isSpread} />
-    </main>
-  );
+      </main>
+    );
+  }
+  return <Home settings={settings} setSettings={setSettings} onSubmit={run} zz={zz} />;
 }
