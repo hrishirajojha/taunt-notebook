@@ -1,0 +1,38 @@
+{
+  "summary": "Phase 2 Rabe Gaiter rebuild tested end to end. Backend: 19/19 pytest passed (validation 422s, generate for shayar/youtuber/startup founder with different vibes/languages, regenerate). Taunts are specific to each dream, most_savage is always one of the requested characters, comeback_likes are 12-40x taunt_likes, and there are no em/en dashes. Frontend: home works at 390/375/768/1280/1440 with no horizontal overflow. Verified: G/B title swap, samjhe sticker, max 40 chars on dream input, quick picks, Enter submit, 12 face checkboxes with Papa/Mummy/Dost/Chacha as defaults, 6 max with the bas kar note, disabled state when nobody is picked, kir kir arrow keys for levels 1-5, vibe/bhasha radios, empty dream note with no API call, loading screen cycling 4 lines, papa slide (HUD, kahe header, word reveal, likes, KAAT DO disabled until reveal finishes), KAAT DO flow (slash, enemy meter 0, K.O., comeback sticker, RATIO, NEXT), NEXT to the next character and back home after the last, copy text with and without the comeback plus the copied label, dubara regenerating only the current character, and close x keeping the settings. Meta title, og:title, /og-image.png and /favicon.png all served. Only minor issues found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/generate, /api/regenerate", "issue": "The LLM often ends taunts with '...' and starts comebacks with '...' (cut-off style). This matches the prompt, but it makes copy text read oddly, e.g. 'Papa: \"...bhar\"'. Confirm this is intended."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CharacterSlide HUD", "issue": "aria-valuenow sits on the inner [role=meter] child, not on the data-testid=hud-enemy element. Value is correct (100 then 0). Move the testid or the aria attrs if the spec expects them on the same node.", "selector": "[data-testid='hud-enemy'] [role='meter']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Story slide (desktop 1440 and mobile)", "issues": ["Close x button (close-story) overlaps the enemy name label 'PAPA' at the top right of the HUD", "K.O.! label covers most of the shrunken face after reveal (might be intended)"]},
+      {"screen": "Home mobile", "issues": ["Empty dream error 'pehle sapna toh likh bhai' shows in picker-note under the face picker, far from the dream input and the generate button. On mobile the user won't see it after tapping submit at the bottom. Show it near the button or scroll/focus the input", "Dream input focus outline box overlaps the MUJHE / BANNA HAI words"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_gaiter_v2.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Move close-story x so it doesn't overlap the HUD enemy label",
+    "Show the empty dream validation note near the dream input or the generate button (or focus the input)",
+    "Optionally put aria-valuenow on the data-testid hud-enemy node",
+    "Delete obsolete /app/backend/tests/test_rabe_api.py (old schema, expects vibe 'filmy' and {line, comeback} only)"
+  ],
+  "critical_code_review_comments": [
+    "fmtLikes in rabe.js uses .replace('.0', ''), which strips the first '.0' anywhere. Fine for current outputs but fragile; use a regex like /\\.0(?=[km]?$)/",
+    "Title swap waits on document.fonts.ready, so if fonts load slowly the swap happens later than 0.6s (acceptable)",
+    "frontend/src/constants/testIds/index.js has an em dash in a code comment (not user facing)",
+    "Backend retries the LLM once and returns 502 with a friendly message. Good. No rate limiting on generate."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_gaiter_v2.py"],
+  "success_rate": {"backend": "100%", "frontend": "97%"},
+  "seed_data_creation": "None. Generations logged in the db.generations collection by the app.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/backend/tests/test_rabe_gaiter_v2.py (about 66s, 4 LLM calls). The old test_rabe_api.py is obsolete. Not built yet so not tested: intro slide, wrapped summary, tap/swipe nav, share export, desktop repeated-name background."
+}

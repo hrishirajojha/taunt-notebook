@@ -164,7 +164,7 @@ def pick(data, characters):
         if not r or not r.get("line") or not r.get("comeback"):
             raise ValueError(f"missing {c}")
         tl, cl = fix_likes(r.get("taunt_likes"), r.get("comeback_likes"))
-        out.append(Reaction(character=c, line=no_dash(r["line"]), comeback=no_dash(r["comeback"]),
+        out.append(Reaction(character=c, line=no_dash(r["line"]), comeback=re.sub(r"^[.\u2026\s]+", "", no_dash(r["comeback"])),
                             taunt_likes=tl, comeback_likes=cl))
     savage = str(data.get("most_savage", "")).strip()
     match = next((c for c in characters if c.lower() == savage.lower()), characters[0])

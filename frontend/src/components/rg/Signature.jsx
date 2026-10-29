@@ -50,9 +50,9 @@ export const Pill = ({ variant = "black", className = "", children, ...rest }) =
 );
 
 export const HealthBar = ({ label, color, value = 100, align = "left", testId }) => (
-  <div className={`hb hb-${align}`} data-testid={testId}>
+  <div className={`hb hb-${align}`}>
     <span className="pixel hb-label">{label}</span>
-    <div className="hb-bar" role="meter" aria-label={`${label} health`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+    <div className="hb-bar" role="meter" aria-label={`${label} health`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} data-testid={testId}>
       <i style={{ width: `${value}%`, background: color }} />
     </div>
   </div>

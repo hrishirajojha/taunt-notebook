@@ -7,6 +7,7 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
   const [slap, setSlap] = useState(false);
   const [shake, setShake] = useState(null);
   const [note, setNote] = useState("");
+  const [dreamNote, setDreamNote] = useState("");
   const [screenShake, setScreenShake] = useState(false);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
 
@@ -39,7 +40,8 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
     e.preventDefault();
     if (none) return;
     if (!settings.dream.trim()) {
-      setNote("pehle sapna toh likh bhai ✍️");
+      setDreamNote("pehle sapna toh likh bhai ✍️");
+      document.querySelector('[data-testid="dream-input"]')?.focus();
       return;
     }
     onSubmit();
@@ -53,8 +55,9 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
         <div className="home-left">
           <Title />
           <p className="tagline">bata kya banna hai. sabki tippadi hum pehle hi bata denge.</p>
-          <DreamInput value={settings.dream} onChange={(v) => set("dream", v)} slap={slap} />
-          <QuickPicks onPick={pick} />
+          <DreamInput value={settings.dream} onChange={(v) => { set("dream", v); setDreamNote(""); }} slap={slap} />
+          {dreamNote && <p className="dream-note" role="alert" data-testid="dream-note">{dreamNote}</p>}
+          <QuickPicks onPick={(p) => { pick(p); setDreamNote(""); }} />
         </div>
         <div className="home-right">
           <FacePicker selected={settings.characters} onToggle={toggle} shake={shake} note={note} />
