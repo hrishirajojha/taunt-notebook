@@ -94,8 +94,12 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState({});
   const [share, setShare] = useState(null);
+  const [hot, setHot] = useState(false);
   const touch = useRef(null);
-  const go = useCallback((d) => setIdx((i) => Math.min(total - 1, Math.max(0, i + d))), [total]);
+  const go = useCallback((d) => {
+    setHot(false);
+    setIdx((i) => Math.min(total - 1, Math.max(0, i + d)));
+  }, [total]);
 
   useEffect(() => {
     const k = (e) => {
@@ -138,6 +142,8 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
         settings={settings}
         zz={zz}
         isLast={idx === total - 2}
+        nextName={list[idx]?.character}
+        onKo={setHot}
         onNext={() => go(1)}
         onUpdate={(f) => { setPicks((p) => ({ ...p, [c]: [] })); onUpdate(c, f); }}
         onShare={() => setShare({ kind: "char", c })}
@@ -171,7 +177,7 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
         <button type="button" className="close-x" onClick={onHome} aria-label="close, wapas ghar" data-testid="close-story">×</button>
       </div>
       <button type="button" className="nav-arrow nav-prev" onClick={() => go(-1)} disabled={idx === 0} aria-label="pichla slide" data-testid="nav-prev">‹</button>
-      <button type="button" className="nav-arrow nav-next" onClick={() => go(1)} disabled={idx === total - 1} aria-label="agla slide" data-testid="nav-next">›</button>
+      <button type="button" className={`nav-arrow nav-next ${hot ? "hot" : ""}`} onClick={() => go(1)} disabled={idx === total - 1} aria-label="agla slide" data-testid="nav-next">›</button>
       {exportNode}
     </main>
   );

@@ -15,6 +15,8 @@ import uuid
 import random
 import logging
 from json_repair import repair_json
+from indic_transliteration import sanscript
+from indic_transliteration.sanscript import transliterate
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
@@ -214,6 +216,36 @@ def parse_json(text):
         return repair_json(text[start:end + 1], return_objects=True)
 
 
+DEVA = re.compile(r"[\u0900-\u097F]")
+DEVA_WORD = re.compile(r"[\u0900-\u097F]+")
+ROMAN_ONLY = "\nROMAN SCRIPT ONLY. No Hindi script (Devanagari) characters at all. Write Hindi words in English letters."
+
+
+class DevaError(ValueError):
+    pass
+
+
+def roman(text):
+    def word(m):
+        w = m.group(0)
+        out = transliterate(w, sanscript.DEVANAGARI, sanscript.HK).lower()
+        if len(out) > 2 and out.endswith("a") and "\u0915" <= w[-1] <= "\u0939":
+            out = out[:-1]
+        return out
+    return DEVA_WORD.sub(word, text).replace("\u0964", ".")
+
+
+def romanize(f):
+    f.rounds = [Round(taunt=roman(r.taunt), smart=roman(r.smart), savage=roman(r.savage)) for r in f.rounds]
+    if f.counter:
+        f.counter = roman(f.counter)
+    return f
+
+
+def has_deva(f):
+    return any(DEVA.search(t) for r in f.rounds for t in (r.taunt, r.smart, r.savage)) or bool(f.counter and DEVA.search(f.counter))
+
+
 def to_fight(data, character, lose, n):
     rounds = data.get("rounds") or []
     if len(rounds) < n:
@@ -238,12 +270,19 @@ async def ask_fight(s, character, lose, n, fresh=False):
         try:
             chat = LlmChat(api_key=LLM_KEY, session_id=str(uuid.uuid4()), system_message=SYSTEM_PROMPT) \
                 .with_model(*MODEL).with_params(max_tokens=700)
-            reply = await asyncio.wait_for(chat.send_message(UserMessage(text=prompt + ("\nReturn ONLY valid JSON." if attempt else ""))), CALL_TIMEOUT) or ""
+            extra = (ROMAN_ONLY if code == "DEVANAGARI" else "\nReturn ONLY valid JSON.") if attempt else ""
+            reply = await asyncio.wait_for(chat.send_message(UserMessage(text=prompt + extra)), CALL_TIMEOUT) or ""
             f = to_fight(parse_json(reply), character, lose, n)
+            if has_deva(f):
+                if attempt == 0:
+                    raise DevaError("devanagari")
+                f = romanize(f)
             logger.info("fight ok %s model=%s rounds=%d attempt=%d %.2fs out_chars=%d", character, MODEL[1], n, attempt + 1, time.monotonic() - t0, len(reply))
             return f
         except asyncio.TimeoutError:
             code = "LLM_TIMEOUT"
+        except DevaError:
+            code = "DEVANAGARI"
         except (ValueError, json.JSONDecodeError, AttributeError, TypeError):
             code = "PARSE_FAIL"
         except Exception as e:

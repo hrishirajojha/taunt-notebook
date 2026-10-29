@@ -21,7 +21,7 @@ def title(img, x, y, fs):
 og=old.copy(); d=ImageDraw.Draw(og)
 d.rectangle([0,44,1200,586],fill=MARI)
 title(og,90,95,150)
-sf=ImageFont.truetype(D+'Schib.ttf',30); sf.set_variation_by_name('ExtraBold')
+sf=ImageFont.truetype(D+'Grand.ttf',30); sf.set_variation_by_axes([800])
 d.text((92,450),'bata kya banna hai,',font=sf,fill=INK); d.text((92,490),'sabki tippadi hum pehle hi bata denge',font=sf,fill=INK)
 faces=[old.crop((258,340,408,490)),old.crop((436,340,586,490)),old.crop((614,340,764,490)),old.crop((792,340,942,490))]
 for fc,p in zip(faces,[(820,110),(985,110),(820,270),(985,270)]):
