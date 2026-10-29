@@ -16,3 +16,19 @@ React (CRA), FastAPI, MongoDB, Claude Opus 5.5 through the Emergent LLM key, htm
 - P0, phase 4: intro slide (ROUND 1), wrapped summary with real stats, tap and swipe zones, arrow keys, last slide goes to the summary
 - P0, phase 5: share export of a slide or the summary as a 1080x1920 PNG (html-to-image, static export version, preview overlay, Web Share or download), plus the "share" action on slides
 - P1, phase 6: desktop story background with the character name repeated in outlined text, side arrow buttons, reduced motion and accessibility polish
+
+## v4 rebuild: 3-round fight (started Jun 2026)
+Spec from user (chat): per character AI writes 3 taunts + 2 reply options per round (smart = lime, -30 dmg; savage = magenta, -40 dmg). User taps one card; only the chosen reply goes to fight log, copy text and share card. Rounds 2 and 3 taunts must fit either reply. Per generate session, 10% chance exactly ONE fight is a loss (random character picked on backend, outcome "win"|"lose", "counter" line max 15 words for the loss). WIN: bar to 0, K.O.!, BOLTI BAND!, AGLA KAUN? →. LOSE: DODGE!, COUNTER!, user bar to 0, TERI BOLTI BAND! stamp (magenta outline), REMATCH (always a win) + AGLA KAUN?. Summary: FLAWLESS VICTORY or CLOSE FIGHT with "haare: [character]" row.
+Copy format: `Papa: "..."` / `Main: "..."` per round played, then BOLTI BAND! only if finished, then `via rabe gaiter`. No em/en dashes anywhere.
+Fonts: keep Bowlby One, Schibsted Grotesk, Press Start 2P. Yatra One ONLY for ब (U+092C) and ज (U+091C) title tiles, favicon and og:image. Press Start 2P only for HUD labels (TU/NAME, VS, ROUND 1/2, AAKHRI VAAR, damage pops, K.O.!, DODGE!, COUNTER!, KIR KIR LVL, LOADING..., READY?, WAIT..., FLAWLESS VICTORY/CLOSE FIGHT).
+Reference images still to arrive: rabe-gaiter-approved-moodboard.png, rabe-gaiter-title-animation-hindi.png, rabe-gaiter-character-faces.png (image wins on layout, written spec wins on conflicts).
+
+### v4 Phase 1 DONE
+- Title is always two lines: starts RAGE / BAITER with G and B as tilted tiles, tiles arc-swap, then flip to ब (teal) and ज (magenta) in Yatra One: RA ब E / ज AITER
+- Yatra One Devanagari subset hosted locally (public/fonts/YatraOne-deva.woff2, unicode-range U+0900-097F), preloaded
+- New favicon (ब ज tiles) and og-image (two-line title + faces)
+
+### v4 next phases (after user review)
+- Backend: new JSON (3 rounds x taunt + smart/savage replies, outcome, counter), dash stripping, 10% loss rule, REMATCH endpoint
+- Fight slide UI, K.O./lose sequences, fight log, copy text, summary, share card
+- Then: screen-size pass, accessibility + reduced motion, remove like counts / RATIO / KAAT DO and old leftovers

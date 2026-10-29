@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { C, FALLBACK, LOADING_LINES } from "../../lib/rabe";
+import { Face } from "./Faces";
 import { Frame, HealthBar, MemeText, Pill } from "./Signature";
+
+const LOADING_FACES = ["Papa", "Chacha", "Sharma Ji", "Rishtedaar"];
 
 export const Loading = ({ zz }) => {
   const [i, setI] = useState(0);
@@ -9,11 +12,12 @@ export const Loading = ({ zz }) => {
     return () => clearInterval(id);
   }, []);
   return (
-    <main className="takeover" style={{ background: C.teal }} data-testid="loading-screen" aria-live="polite">
+    <main className="takeover loading" style={{ background: C.teal }} data-testid="loading-screen" aria-live="polite">
       <Frame zz={C.marigold} med={C.magenta} size={zz} />
       <div className="takeover-inner">
-        <div className="loading-hb"><HealthBar label="LOADING..." color={C.lime} value={100} testId="loading-bar" /></div>
+        <div className="loading-hb"><HealthBar label="LOADING..." color={C.marigold} value={100} testId="loading-bar" /></div>
         <MemeText as="p" className="loading-line" key={i} data-testid="loading-line">{LOADING_LINES[i]}</MemeText>
+        <div className="loading-face" key={`f${i}`}><Face name={LOADING_FACES[i]} size={110} /></div>
       </div>
     </main>
   );
