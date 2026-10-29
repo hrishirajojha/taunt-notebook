@@ -148,7 +148,8 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   .home-right { gap: 14px; }
   .fp { gap: 4px 6px; }
   .title { font-size: min(190px, calc((50vw - 120px) / 5)); }
-  .samjhe { right: auto; left: 46%; top: auto; bottom: -48px; font-size: 20px; }
+  .samjhe { right: auto; left: 46%; top: auto; bottom: -40px; font-size: 20px; }
+  .tagline { margin-top: 64px !important; }
   .dream-input { font-size: min(1em, calc((50vw - 120px) / 11)); }
   .tagline { font-size: 22px; }
   .dream { font-size: 60px; }

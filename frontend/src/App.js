@@ -5,7 +5,7 @@ import Home from "@/components/rg/Home";
 import { ErrorScreen } from "@/components/rg/Loading";
 import Story from "@/components/rg/Story";
 
-const MAX_WAIT = 45000;
+const MAX_WAIT = 90000;
 
 const useWide = () => {
   const q = "(min-width: 1200px)";

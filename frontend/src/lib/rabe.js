@@ -3,9 +3,9 @@ import axios from "axios";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const createSession = (p) => axios.post(`${API}/session`, p, { timeout: 15000 }).then((r) => r.data);
-export const fetchFight = (p) => axios.post(`${API}/fight`, p, { timeout: 17000 }).then((r) => r.data);
+export const fetchFight = (p) => axios.post(`${API}/fight`, p, { timeout: 80000 }).then((r) => r.data);
 export const errorCode = (e) => e?.response?.data?.detail?.code || (e?.code === "ECONNABORTED" ? "CLIENT_TIMEOUT" : e?.response ? `HTTP_${e.response.status}` : "NETWORK");
-export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 90000 }).then((r) => r.data);
+export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 80000 }).then((r) => r.data);
 
 export const C = {
   marigold: "#FFB400", magenta: "#E4007C", teal: "#00A19A", lime: "#D4FF3A", blue: "#2F5BFF", tomato: "#FF3B2F",

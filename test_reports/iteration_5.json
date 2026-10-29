@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 5 tested only the latest changes. (1) FONTS at 375x812 and 1440x900: .dream-word and .h-label are Chango. Sizes: 37.5px/19.5px at 375 and 61px/30px at 1440 (the 72px cap formula min(72, (45vw-110)/8.8) gives 61 at 1440). .tagline, .qp-pill (800), .pg-pill (800), .fp-name, .home-footer, .hint, .mz-hint and .mz-name are Grandstander. The .qp-pill shadow is 4px 4px 0 #0D0D0D. No horizontal scroll at 375 and no element overflows. MUJHE, BANNA HAI and all 4 h-label texts each fit on 1 line; '(max 4)' wraps below as its own unit at 375. document.fonts: Bowlby One, Press Start 2P, Yatra One, Chango and Grandstander are all 'loaded'. No element or stylesheet references Schibsted. In the fight: reply cards, chun-label, stat-label and sum-links are Grandstander; taunt and kahe are Bowlby; HUD is Press Start 2P. (2) K.O. NEXT, mocked Papa win + Mummy lose. Desktop 1440: next-button 'AGLA: [face] MUMMY →' is inside .rc under the fight-log and left-aligned. It is about 436x87 at pulse peak (base CSS min 420x84). It has a 4px ink border, a 6px shadow, a lime bg, animations nextin+nextpulse, and opacity 0 during the 0.6s delay. Scale samples ranged 1 to 1.039. It is document.activeElement, nav-next has class hot (lime), and Enter moves to slide-mummy; after that, hot is cleared. Mobile 375: the button is 328x75 (full content width), bottom 709 of 812, and Space moves to the next fight. Loss, both viewports: rematch-button is lime primary and focused; next-button is a cream secondary pill 'RESULT DEKH 🏆 →' with a 4px shadow, and clicking it opens slide-summary. dubara/copy/share are cream 3px-outlined Grandstander pills; copy shows copied-label and the clipboard holds the fight text. Share: share-preview is a 1080x1920 PNG data URL, and the text renders in Grandstander/Bowlby (checked visually). (3) BACKEND: new pytest, 12/12 pass. Unit: roman('kar रहा है') == 'kar raha hai'; has_deva/romanize on a Fight with Devanagari. The ask_fight retry was tested with a mocked LlmChat: a first Devanagari reply leads to a 2nd call whose prompt contains 'ROMAN SCRIPT ONLY' and returns the roman reply; two Devanagari replies give a romanized fight with no Devanagari. Live: 6/6 POST /api/fight with language 'zyada hindi' returned 200 with no U+0900-097F (all first attempt). One bug found in roman() (danda).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "server.roman()", "issue": "The danda '।' (U+0964) is inside the DEVA_WORD range, so it is transliterated as part of the word before the .replace('\\u0964','.') runs. HK maps it to '|'. It also blocks the trailing-schwa trim. Result: roman('बेटा पहले सरकारी नौकरी कर।') -> 'beta pahale sarakari naukari kara|'. Fix: replace U+0964/U+0965 with '.' BEFORE DEVA_WORD.sub, or exclude them from DEVA_WORD (e.g. [\\u0900-\\u0963\\u0966-\\u097F]+)."},
+      {"endpoint": "server.roman() quality", "issue": "Harvard-Kyoto output is not natural Hinglish: श->'z' ('zayari'), च->'c' ('calata'), anusvara->'m' ('nahim'), and medial schwa is kept ('pahale', 'sarakari'). This only affects the fallback path (the live model returned roman on the first try 6/6). Optional: post-map z->sh, c->ch, final 'm'->'n', or use a custom map."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home 1440x900", "issues": ["The 'samjhe samjhe? 😏' sticker overlaps the right end of the tagline's first line ('sabki tippadi' is partly covered). It may predate this change, but it is now more visible with the Grandstander tagline."]},
+      {"screen": "Home 1440x900", "issues": ["The .dream-word cap computes to 61px, not about 72px, at 1440 because of (45vw-110px)/8.8. It fits the column. This is only a note if 72 was intended."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_deva_v6.py", "/app/test_reports/pytest/pytest_results_v6.xml"],
+  "action_items": [
+    "Fix roman(): handle the danda (U+0964/0965) before word transliteration so it becomes '.' and not '|', and the schwa trim still applies to the last word",
+    "Optional: improve the roman() output (sh/ch/n mappings) for more natural Hinglish",
+    "Optional: nudge the samjhe sticker at desktop so it does not cover the tagline"
+  ],
+  "critical_code_review_comments": [
+    "ask_fight: on attempt 2, if the reply has Devanagari, romanize is applied. Correct. But if attempt 1 failed with PARSE_FAIL and attempt 2 has Devanagari, it is silently romanized; that is fine. The DEVANAGARI code only shows in logs if both attempts raise, which cannot happen for Devanagari alone. OK.",
+    "roman() schwa trim only checks consonants U+0915-0939. Nukta consonants (क़ etc. U+0958-095F) are not trimmed. Minor.",
+    "FightSlide: the loss secondary next-button gets no focus, and rematch gets it. This matches the spec."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_deva_v6.py (new)"],
+  "success_rate": {"backend": "100% (12/12); 1 minor roman() danda bug found by an extra probe", "frontend": "100% of the requested checks passed"},
+  "seed_data_creation": "None. The live tests created 6 sessions/generations with dream 'TEST_shayar'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Mock /api/session ({session_id, characters:[Papa,Mummy]}) and /api/fight (by request character) with page.route. Home: click char-dost and char-chacha to deselect (papa/mummy are default), fill dream-input, wait 600ms, then click generate-button and fight-button. Win: reply-savage, wait 1.8s, reply-smart; next-button appears about 1.8s later. The mouse hovering the button changes its box-shadow to 9px 10px (hover), so move the mouse away before measuring. nav-next is display:none on mobile. Settings vibe literal is 'desi drama'."
+}
