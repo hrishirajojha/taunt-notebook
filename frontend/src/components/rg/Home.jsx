@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { C } from "../../lib/rabe";
-import { Face, ShakeLines } from "./Faces";
+import { Face } from "./Faces";
 import { Frame } from "./Signature";
 import { FormAlert, HomeFooter, Title } from "./HomeParts";
 
@@ -114,7 +114,6 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
       <form className="home2-grid" onSubmit={submit} noValidate>
         <div className="home2-left">
           <div className="title-zone">
-            <ShakeLines className="title-shake" />
             <Title />
           </div>
           <p className="headline" data-testid="tagline">

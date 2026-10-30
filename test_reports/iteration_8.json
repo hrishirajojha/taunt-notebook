@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 8 tested the v5 redesign: home, illustrated characters, fight HUD/bubble/replies, K.O., loss, summary and share. BACKEND: test_rabe_home_v9.py passed 31/31. POST /api/session with only {dream} returns 3 distinct characters. A bogus vibe or an empty dream returns 422. A live /api/fight on a session with no vibe returns 200. POST /api/regenerate with only {dream, character, rounds} returns 200. VIBE_FOR covers all 12 characters. All 24 /chars/*.webp return 200 as valid RIFF/WEBP. FRONTEND at 375x812, 390x844 and 1440x900: every element in the spec is present. dream-input is empty with placeholder 'e.g. mujhe shayar banna hai'. There are 0 qp-*/vibe-*/pick-* elements and no 'TIPPADI LAAO' text. how-it-works has 4 steps (2x2 on mobile). The hand-hint is 'Gochi Hand' and document.fonts.check passes; the headline is Grandstander. After 6s, 3 bubbles show on mobile (rx-bubble-3/4 are display:none) and 5 on desktop, with tags MUMMY, PAPA, DOST, CHACHA, BOSS. There is no horizontal scroll (scrollWidth == clientWidth). The samjhe sticker does not overlap the headline (bottom 258 vs top 305 on mobile; 364 vs 409 on desktop). The title is not clipped. Empty submit shows dream-note 'pehle sapna toh likho bhai 😤' 20px below the field; typing hides it. Enter submits. All 24 webp images decode in the browser (naturalWidth > 0). The 3 intro faces are illustrations. A live 'singer' run at 390 (Boss, Kaam Waali Didi, Insta Commenter) went through all 3 fights. For each: hud2 shows 1/3, 2/3, 3/3 with the VS burst; taunt is Grandstander with text-transform none (sentence case); 'tera jawab chun' is inside .say-bubble; reply-smart is lime rgb(212,255,58) and reply-savage is magenta rgb(228,0,124); 2 arrows; no 'smart jawab' text. On a win the img switches to *_ko.webp and bolti-stamp overlaps the illustration. next-button is lime: 'AGLA: [face] DIDI →', then 'INSTA WALA →', then 'RESULT DEKH 🏆 →'. The summary renders 3 illustrated faces; there were no console errors and no non-200 API calls. A live desktop run at 1440 shows the illustration on the left and the bubble plus replies on the right. The share-preview is a 1080x1920 PNG with the illustration visible. A mocked loss at 390 and 1440 shows 'TERI BOLTI BAND! 😭', the taunt image stays, the COUNTER appears, rematch-button is primary lime and next is the secondary cream 'AGLA KAUN?'. ONE REAL BUG: the arrow button misses clicks during the title animation (see RCA).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home / Title.jsx skip + DreamPill", "issue": "Clicking generate-button during the first ~5s (title animation) does nothing. A pointerdown on the window calls Title's skip(), which jumps to the final phase, and .title-zone grows from 188px to 237px. The pill and arrow move down 48px between mousedown and mouseup, so 'click' fires on the parent DIV and the form never submits. Seen: events = pointerdown, mousedown, then a docclick on DIV, and no /api request. The same tap with an empty field also fails to show dream-note. After 5.2s the click works.", "selector": "[data-testid=generate-button]", "priority": "HIGH"},
+      {"component": "FightSlide end buttons (desktop)", "issue": ".rc has overflow:hidden. The pulsing next-pill (REMATCH, and the win AGLA pill) grows past .rc during the pulse (button left 627 vs .rc left 635), so its left border/edge is cut off on 1440x900.", "selector": "[data-testid=rematch-button], [data-testid=next-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home 375/390", "issues": ["The placeholder 'e.g. mujhe shayar banna hai' wraps to 2 lines inside the pill. A shorter placeholder or a slightly smaller font at under 400px would keep it on one line.", "The big laughing Mummy (rx-hero) is at y≈957, well below the fold. On mobile the bubbles and the hero sit far down the page."]},
+      {"screen": "Fight HUD 390", "issues": ["Long names are cut off in the HUD (e.g. 'SHAR...' for Sharma Ji); KAAM WAALI DIDI is probably affected too."]},
+      {"screen": "Share preview", "issues": ["The bottom ~45% of the share card is empty red space when the fight is mid-way (1 round shown)."]},
+      {"screen": "K.O. desktop", "issues": ["The K.O.! label floats on its own below the HUD at (250,175), away from both the HUD and the illustration."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_home_v9.py", "/app/test_reports/pytest/pytest_results_v9.xml"],
+  "action_items": [
+    "Stop the layout shift when the title animation is skipped: reserve the final .title-zone height (min-height, or keep the late-appearing element out of flow / absolute from the start), or don't skip on pointerdown that targets the form. Then retest a click on generate-button within 2s of load.",
+    "Let the pulsing next-pill/rematch-button render fully: remove overflow:hidden on .rc on desktop, or add padding / transform-origin so the pulse stays inside."
+  ],
+  "critical_code_review_comments": [
+    "Title.jsx skip listens to window keydown/pointerdown/scroll. Any first interaction finishes the animation and reflows the form. The final layout should match the animated layout's footprint.",
+    "The mostSavage(fights, 3) fix from iteration 7 is in place (Story.jsx:58).",
+    "KoFace in FightParts is now only used by ShareCard; FightSlide duplicates the stamp markup inline (minor DRY).",
+    "HomeParts still exports QuickPicks/PillGroup/VIBES, which are no longer used on home (dead code)."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_home_v9.py (new)"],
+  "success_rate": {"backend": "100% (31/31)", "frontend": "~92%: all requested checks pass except the arrow click during the title animation (HIGH) and desktop pill clipping (MEDIUM)"},
+  "seed_data_creation": "About 5 TEST_ sessions, 1 regenerate log and 3 'singer' UI sessions.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Wait 6s after load before clicking generate-button, or use Enter; otherwise the click is lost (bug). Fight testids: section.fight2[data-testid=slide-<slug>], .hud2, hud-pos, taunt-text, chun-label, reply-smart/reply-savage, bolti-stamp, next-button (pulses, so use force), rematch-button. Mock a loss by routing **/api/fight to a 1-round outcome 'lose' with the requested character. Bubbles appear at 5.4s.",
+  "rca of the issue": "Reproduce at 390x844: load, wait 1-2s, fill 'singer', click the arrow. Nothing happens. Cause: pointerdown -> Title skip() -> setPhase(FINAL) -> .title-zone height goes 188 -> 237 (+49px) synchronously before mouseup. The button moves 48px down, mouseup lands outside it, and click is dispatched to the common ancestor DIV, so there is no form submit. Mitigation: give the title zone a fixed final height from the start, or ignore skip for pointerdown inside the form."
+}

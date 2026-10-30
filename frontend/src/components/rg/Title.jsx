@@ -26,6 +26,24 @@ const Speed = () => (
   </svg>
 );
 
+const R0 = 20;
+const LEN = [48, 58, 48];
+const burstLines = (side) => [-60, -35, -10].map((deg, i) => {
+  const a = ((side === "left" ? deg : -deg) * Math.PI) / 180;
+  const ox = side === "left" ? 90 : 0;
+  const dx = Math.sin(a);
+  const dy = -Math.cos(a);
+  return [ox + dx * R0, 90 + dy * R0, ox + dx * (R0 + LEN[i]), 90 + dy * (R0 + LEN[i])].map((v) => +v.toFixed(1));
+});
+
+const TitleBurst = ({ side, on }) => (
+  <svg className={`tb tb-${side} ${on ? "on" : ""}`} viewBox="0 0 90 90" aria-hidden="true" data-testid={`title-burst-${side}`}>
+    {burstLines(side).map(([x1, y1, x2, y2], i) => (
+      <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.ink} strokeWidth="8" strokeLinecap="round" />
+    ))}
+  </svg>
+);
+
 const useTitleTimeline = () => {
   const [phase, setPhase] = useState(REDUCED ? FINAL : 0);
   const [run, setRun] = useState(0);
@@ -89,6 +107,9 @@ export const Title = () => {
   const done = phase >= FINAL;
   return (
     <div className="title-wrap">
+      <span className="title-box">
+      <TitleBurst side="left" on={phase >= 8} />
+      <TitleBurst side="right" on={phase >= 8} />
       <h1 className={`title ${done ? "done" : ""}`} aria-label="RABE GAITER" data-testid="app-title" onClick={replay} title="tap to replay">
         <span className="t-line" aria-hidden="true">
           RA
@@ -112,10 +133,11 @@ export const Title = () => {
           AITER
         </span>
       </h1>
+      </span>
       {phase >= 1 && phase <= 3 && <span className="pixel t-say t-wait">WAIT...</span>}
       {phase >= 5 && phase <= 7 && <span className="pixel t-say t-jaiter">JAITER??</span>}
       {phase === 7 && <span className="pixel t-say t-dhakka">DHAKKA!</span>}
-      {done && <Sticker bg={C.magenta} rot={-6} className="samjhe pop" data-testid="samjhe-sticker">samjhe samjhe? 😏</Sticker>}
+      <Sticker bg={C.magenta} rot={-6} className={`samjhe ${done ? "pop" : "pre"}`} aria-hidden={!done || undefined} data-testid={done ? "samjhe-sticker" : undefined}>samjhe samjhe? 😏</Sticker>
     </div>
   );
 };
