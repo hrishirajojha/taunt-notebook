@@ -784,7 +784,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   .fight2.ko-mode .rb-stk { font-size: min(18px, 2.3cqh); }
   .fight2.ko-mode .recap { gap: min(18px, 1.8cqh); }
 }
-@container (min-aspect-ratio: 1/1) and (max-height: 820px) {
+@container (min-aspect-ratio: 1/1) and (max-height: 980px) {
   .fight2 .slide-inner { padding-top: calc(var(--zz) + 8px); padding-bottom: calc(var(--zz) + 14px); }
   .fight2 .hud2 { margin-top: 0; padding: 8px 18px; }
   .fight2 .rc { padding-top: 10px; }
@@ -798,4 +798,11 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   .reply-arrow { width: 26px; height: 26px; }
   .fight2 .slide-actions { margin-top: 6px; }
   .prev-chip { padding: 5px 14px; font-size: 14px; }
+}
+@container (min-aspect-ratio: 1/1) { .fight2 .ko:not(.ko-user) { right: 3%; } }
+@container (max-aspect-ratio: 1/1) {
+  .fight2 .replies { gap: 8px; }
+  .fight2 .reply { min-height: 50px; padding: 8px 14px 8px 18px; }
+  .fight2 .cur { gap: 0.9cqh; }
+  .f2-char { width: min(60cqw, 30cqh); }
 }
