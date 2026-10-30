@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only test of the v6 reference-match round (home + fight redesign, nav removal, Enter=data-primary). Home at 1280x720/1440x900/1920x1080 fits one screen (scrollHeight==innerHeight), the title and .tb burst lines sit >= zig-zag + 24px for the whole animation (gap 24/28/46px after settle, 58-100px during the JAITER/DHAKKA phases), all 5 bubbles show the exact texts and none of them overlap each other, HOW IT WORKS has 4 steps on one line each, the Mummy hero has no halo, and the placeholder, hint and headline text are exact. Mobile 375: scrolls normally, no horizontal overflow, title below the zig-zag. All 24 char webps and 5 face webps return 200 image/webp, are RGBA and have transparent corners. Full mocked flow (/api/fight + /api/regenerate route-intercepted; Math.random fixed so the order is Rishtedaar 1R win, Mummy 2R lose, Papa 2R win) passed 26/26 checks at 1440x900 and 26/26 at 390x844: Enter triggers FIGHT, REMATCH after a loss and AGLA after a win; there are no nav-arrow or nav-prev/next elements; taps on empty areas, ArrowRight, mouse-drag and touch swipe do not change the slide; the HUD shows YOU, VS, the name and N/M with 5 dots (1/5 to 5/5 across the session); the chun label reads 'choose your answer 👇' with white text on mark.hl; the K.O. image swaps to *_ko.webp; a loss keeps the taunt image and shows the counter; RESULT DEKH leads to the summary; the share PNG is generated and downloads; × close returns home. Fight layout has no overlaps or offscreen parts and no text clipping at either size. One real bug: at 1920 wide the title overlaps the FRIEND bubble.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home desktop >= ~1900px wide (1920x1080, 1920x1200)", "issue": "Title 'AITER' (the R) overlaps the FRIEND bubble (.rx-bubble.b3) by 40x74px, and the 'samjhe samjhe?' sticker covers the FRIEND face by 69x70px. RCA: .home2 .title reaches its 150px cap (629px wide plus 72px title-wrap padding), and .samjhe (inset right -4%) extends to x=970, past .home2-left's right edge (875). Meanwhile .rx-cloud starts at x=903 and b3 has left:0. Fine at 1280, 1440 and 1600.", "selector": ".home2 .title, .home2 .samjhe, .rx-bubble.b3", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Character art", "issues": ["rishtedaar_taunt/ko.webp look almost the same as mummy_taunt/ko.webp (same bun, pink-yellow saree, hand-on-cheek pose). In a session with both, the two fighters look identical. Give Rishtedaar a distinct design (e.g. a different saree colour, glasses or a gossiping pose)."]},
+      {"screen": "Fight 390x844", "issues": ["HUD enemy name is truncated ('RISHTE...'), and both health bars are only about 35px wide, which is hard to read.", "About 220px of empty space sits below the reply buttons while the character image is small, so the fight layout is top-heavy on tall phones.", "K.O. state: the 'K.O.!' label overlaps the top of the character's head (may be intentional)."]},
+      {"screen": "Home 1280/1440", "issues": ["The 'samjhe samjhe?' sticker bottom touches the first headline line by 4-5px (it overlaps 'hai.'). Minor."]},
+      {"screen": "Home 375", "issues": ["MOM and DAD bubbles overlap by 5px vertically (DAD tag over MOM bubble); looks deliberate as a collage.", "HOW IT WORKS titles wrap to 2 lines on mobile ('Tell us your dream', 'Get the reply to ragebait them'). This is acceptable; the one-line requirement was for desktop."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/flow_v16.py", "/app/tests/home_shots_v16.py"],
+  "action_items": [
+    "Fix the 1920px home overlap: cap the title size to the left column width (e.g. font-size: min(150px, calc(<left col width>/5.2)) or a container query on .home2-left), or move .rx-bubble.b3 right (left: 6-8%) at >=1700px, or give .home2-grid a max-width with centring.",
+    "Make the Rishtedaar art visually distinct from Mummy.",
+    "Optional: give the mobile HUD more width for the name and health bars (e.g. smaller VS burst or hud-pos)."
+  ],
+  "critical_code_review_comments": [
+    "Story.jsx keyboard handler: when the K.O. screen auto-focuses nextRef, pressing Enter activates the focused button natively. This is correct, but Space/Enter on any other focused button (e.g. dubara) runs that button rather than data-primary. That is expected; just noting it.",
+    "Story.jsx still defines go(d) with min/max clamping, but only go(1) is used. It could be simplified now that backward nav has been removed.",
+    "next-pill has a continuous animation, so Playwright reports it as 'not stable' and needs force=True or a JS click. Users are not affected.",
+    "Static assets: writing files into /app/frontend/public during a browser session triggers a CRA live reload, and the page resets to home mid-flow. Tests must write to /tmp and copy afterwards."
+  ],
+  "updated_files": ["/app/tests/flow_v16.py", "/app/tests/home_shots_v16.py", "/app/frontend/public/share-samples/home-1440.png", "/app/frontend/public/share-samples/home-1280.png", "/app/frontend/public/share-samples/home-1920.png", "/app/frontend/public/share-samples/home-375.png", "/app/frontend/public/share-samples/fight-1440.png", "/app/frontend/public/share-samples/fight-ko-1440.png", "/app/frontend/public/share-samples/fight-390.png", "/app/frontend/public/share-samples/fight-ko-390.png"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "96% (all 52 flow checks pass; 1 layout bug at 1920 wide; design notes)"},
+  "seed_data_creation": "None. /api/fight and /api/regenerate are mocked via route intercept; /api/session is real.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run flow tests via browser_automation with an exec wrapper: src=open('/app/tests/flow_v16.py').read(); ns={'page':page,'VIEW':(1440,900,'1440')}; exec('async def __run():\\n'+textwrap.indent(src,'    '), ns); await ns['__run'](). The wrapper is required because the tool rewrites top-level page.screenshot paths. flow_v16 forces the character order via a Math.random override (shuffle is the only Math.random user). Screenshots go to /tmp/share-samples; copy them to public/share-samples afterwards, because writing into public/ live-reloads the page. The share-samples folder also holds older E1 files (fight-win/lose/1r-win, summary, title webm); do not overwrite them.",
+  "rca of the issue": "1920 overlap: in the min-width:1200px block, .home2 .title font-size grows with the viewport up to 150px, but .home2-left is only 0.9fr of a 1440px-wide grid (padding 56px on both sides). At 1920 the title box is 629px plus the sticker hanging out to the right, which exceeds the column and crosses into .rx-cloud, where b3 is pinned at left:0. Repro: open the home page at 1920x1080 and wait 7s; 'AITER' R and the samjhe sticker sit on the FRIEND bubble."
+}

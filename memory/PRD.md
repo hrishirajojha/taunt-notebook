@@ -62,3 +62,11 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 - Cleanup: removed DreamInput.jsx, QuickPicks/PillGroup, VIBES/PICKS constants, and the old .qp/.pg/.flog/.dream-word CSS. Character images are preloaded at session start.
 - Tests: iteration_11 to iteration_14 all pass (the last mobile long-text overlap was fixed and self-verified).
 - Title DHAKKA fix: step 7 now lasts 1s (timeline 7@4200, 8@5200, final@5600). DHAKKA! sits on a lime starburst up-left of ग (z-index 40, -8deg, pop/hold/fade), the title shakes, and ज flies left with a -540deg spin over 0.6s. JAITER?? is anchored after the E on line 1. Skip-to-final only fires on trusted pointerdown/wheel/touchmove/keydown (scroll removed). Videos: /share-samples/title-desktop.webm and title-mobile.webm. iteration_15 passed.
+
+## Jun 2026: reference match (v6)
+- New flat cartoon art: Mummy and Rishtedaar are cropped from the reference images. The other 10 characters are generated with Gemini 3 Pro Image, using the reference as the style, via /app/scripts/gen_chars.py. Every character also has a K.O. version (spiral eyes). Backgrounds are removed by /app/scripts/cutout.py and process_chars.py. Output: /public/chars/*.webp, plus bubble faces in /public/chars/faces/.
+- Home now uses the reference copy: English placeholder, hint and How it works; MOM, DAD, FRIEND, UNCLE, COLLEAGUE bubbles. Desktop is a 48/52 grid (50/50 from 1700px) with a 56px gap, and the title is capped at 23.5cqw so it stays in the left column. Padding is zig-zag + 24px on top and zig-zag + 16px at the bottom. Fits one screen from 1280x720 to 2560x1440 with no overlaps (gap of at least 56px).
+- Fight: HUD shows YOU and N/M dots for every round in the session. The label reads 'choose your answer' with a magenta highlight on 'your answer' and a bobbing pointing hand. No zig-zag on fight slides. The dubara/copy/share row was removed during rounds (it still shows after a K.O.).
+- Navigation: removed the nav arrows, tap zones, swipe and arrow keys. Enter or Space clicks the on-screen [data-primary] button. The × close stays.
+- iteration_16 passed (26/26 flow checks on desktop and mobile).
+- Backlog: make Rishtedaar look different from Mummy (the two are near-identical); give the mobile HUD name more room.
