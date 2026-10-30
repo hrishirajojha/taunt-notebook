@@ -66,7 +66,6 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
   const [copied, setCopied] = useState(false);
   const timers = useRef([]);
   const faceRef = useRef(null);
-  const logRef = useRef(null);
   const refs = { smart: useRef(null), savage: useRef(null) };
   const nextRef = useRef(null);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -74,9 +73,6 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
   const later = (ms, f) => timers.current.push(setTimeout(f, T(ms)));
   const shown = live ? live.i : picks.length;
   const done = shown >= n;
-  useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [shown, fin]);
 
   const pick = (kind) => {
     const i = picks.length;
@@ -154,7 +150,7 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
             <MemeText as="p" className="cur-taunt t-md busy-line" data-testid="busy-line">RUKO ZARA...</MemeText>
           ) : (
             <>
-              {done && <Recap fight={fight} picks={picks} upto={n} counter={lose && fin >= 1} logRef={logRef} title />}
+              {done && <Recap fight={fight} picks={picks} upto={n} counter={lose && fin >= 1} title />}
               {!done && shown > 0 && <PrevChip kind={picks[0]} text={fight.rounds[0][picks[0]]} hit={hitAt(fight, picks, 0)} />}
               {!done && <CurrentRound round={fight.rounds[shown]} label={roundLabel(n, shown)} i={shown} live={live} refs={refs} onPick={pick} />}
             </>

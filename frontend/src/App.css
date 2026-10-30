@@ -320,8 +320,8 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 .share-card .recap-wrap { overflow: visible; flex: none; }
 .share-card .bolti { margin-top: 4px; font-size: 30px; }
 .share-card .bolti-lose { font-size: 24px; }
-.share-card .ko-face { width: calc(124px * var(--fit, 1)); margin: calc(22px * var(--fit, 1)) 0 calc(34px * var(--fit, 1)); }
-.share-card .ko-face .bolti { bottom: -28px; }
+.share-card .ko-face { width: calc(124px * var(--fit, 1)); margin: calc(22px * var(--fit, 1)) 0 62px; }
+.share-card .ko-face .bolti { bottom: -46px; }
 .share-card .kahe { font-size: calc(24px * var(--fit, 1)); margin: calc(6px * var(--fit, 1)) 0; }
 .share-card .recap { gap: calc(18px * var(--fit, 1)); }
 .share-card .rb { gap: calc(6px * var(--fit, 1)); }
@@ -771,3 +771,31 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 .prev-chip span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prev-hit { background: var(--tomato); color: var(--cream); border: 2px solid var(--ink); border-radius: 6px; padding: 3px 5px; }
 @container (min-aspect-ratio: 1/1) { .prev-chip { font-size: 16px; padding: 8px 16px; } .prev-chip .pixel { font-size: 11px; } }
+
+/* fight: short screens + full K.O. recap */
+.fight2.ko-mode .recap-wrap { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22px); mask-image: linear-gradient(to top, transparent 0, #000 22px); padding: 0 6px 18px; }
+.fight2.ko-mode .recap { gap: min(14px, 1.6cqh); }
+.fight2.ko-mode .rb { gap: 4px; }
+.fight2.ko-mode .rb-taunt { font-size: min(16px, 2.1cqh); padding: 5px 10px; }
+.fight2.ko-mode .rb-stk { font-size: min(15px, 2cqh); }
+@container (min-aspect-ratio: 1/1) {
+  .fight2 .rc { justify-content: safe center; }
+  .fight2.ko-mode .rb-taunt { font-size: min(19px, 2.4cqh); }
+  .fight2.ko-mode .rb-stk { font-size: min(18px, 2.3cqh); }
+  .fight2.ko-mode .recap { gap: min(18px, 1.8cqh); }
+}
+@container (min-aspect-ratio: 1/1) and (max-height: 820px) {
+  .fight2 .slide-inner { padding-top: calc(var(--zz) + 8px); padding-bottom: calc(var(--zz) + 14px); }
+  .fight2 .hud2 { margin-top: 0; padding: 8px 18px; }
+  .fight2 .rc { padding-top: 10px; }
+  .fight2 .cur { gap: 1cqh; }
+  .fight2 .round-label { padding: 4px 10px; }
+  .say-bubble { padding: 16px 24px 10px; border-radius: 28px; }
+  .say-taunt { font-size: calc(var(--k, 1) * min(2.7cqw, 4.2cqh)); }
+  .fight2 .chun { font-size: 15px; margin-top: 6px; }
+  .fight2 .replies { gap: 10px; }
+  .fight2 .reply { min-height: 60px; font-size: min(1.5cqw, 2.7cqh); padding: 8px 20px 8px 24px; border-radius: 20px; }
+  .reply-arrow { width: 26px; height: 26px; }
+  .fight2 .slide-actions { margin-top: 6px; }
+  .prev-chip { padding: 5px 14px; font-size: 14px; }
+}
