@@ -11,6 +11,8 @@ export const ShakeLines = ({ className = "" }) => (
   </svg>
 );
 
+const HALO = { Rishtedaar: "#CDEFDD" };
+
 export const Face = ({ name, size, className = "", decorative = false, expr = "taunt", halo = true, shake = false }) => (
   <span
     className={`face char ${halo ? "haloed" : ""} ${className}`}
@@ -19,7 +21,7 @@ export const Face = ({ name, size, className = "", decorative = false, expr = "t
     aria-label={decorative ? undefined : `${name}${expr === "ko" ? ", knocked out" : ""}`}
     aria-hidden={decorative || undefined}
   >
-    {halo && <span className="char-halo" />}
+    {halo && <span className="char-halo" style={HALO[name] && { background: HALO[name] }} />}
     <img src={charSrc(name, expr)} alt="" draggable={false} />
     {shake && <ShakeLines />}
   </span>

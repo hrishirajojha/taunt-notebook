@@ -21,7 +21,13 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 /* frame: zig-zag + medallions */
 .frame { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .frame-fixed { position: absolute; }
-@media (min-width: 768px) { .frame-fixed { position: fixed; } }
+.home > .home-zz { position: absolute; z-index: 5; pointer-events: none; }
+@media (max-width: 767px) {
+  .home.home2 { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+  .home > .home-zz { position: relative; display: block; width: calc(100% + 36px); margin-left: -18px; }
+  .home > .zz-top.home-zz { margin-bottom: 34px; }
+  .home > .zz-bottom.home-zz { margin-top: 24px; }
+}
 .zz { position: absolute; left: 0; width: 100%; display: block; }
 .zz-top { top: 0; }
 .zz-bottom { bottom: 0; }

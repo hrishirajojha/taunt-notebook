@@ -74,7 +74,17 @@ async def main(stage):
             await ask(*a)
 
     jobs = []
-    if stage == "taunt":
+    if stage == "rish":
+        desc = ("Rishtedaar, the nosy 'shaadi wali aunty', Indian woman in her 50s. KEY SILHOUETTE: big, short, puffy curly permed bob hair (round, voluminous, NO bun). "
+                "Big round black glasses pushed slightly down her nose, one eyebrow raised, a nosy smug smirk, a small black mole on one cheek. "
+                "Wearing an EMERALD GREEN salwar kameez suit with a mustard yellow dupatta over one shoulder (no pink anywhere, no saree). "
+                "Chunky gold necklace and big gold jhumka earrings. Holding an open box of round orange laddoos in one hand and a smartphone in the other hand, as if about to forward something to the family group.")
+        jobs.append(run(f"{STYLE}\n\nCharacter to draw: {desc}", [f"{REF}/style_rish.png"], f"{RAW}/rish2_taunt.png"))
+    elif stage == "rishko":
+        jobs.append(run(KO.replace("No other changes, no stars", "Also tilt her glasses askew on her face, and show 3-4 laddoos flying up out of the box. No other changes, no stars"), [f"{RAW}/rish2_taunt.png"], f"{RAW}/rish2_ko.png"))
+    elif stage == "rishko2":
+        jobs.append(run("Edit this exact image and keep everything identical, except: her round glasses must sit clearly askew, tilted about 20 degrees and slipping down to one side of her face. Keep the spiral eyes, open mouth, flying laddoos, flat style and yellow background.", [f"{RAW}/rish2_ko.png"], f"{RAW}/rish3_ko.png"))
+    elif stage == "taunt":
         for cid, (face, desc) in CHARS.items():
             refs = [f"{REF}/style_rish.png"] + ([f"{REF}/face_ref_{face}.png"] if face else [])
             extra = " The second attached image shows this character's face: keep that exact face design." if face else ""

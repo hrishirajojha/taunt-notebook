@@ -15,7 +15,7 @@ export const C = {
 export const CHARACTERS = ["Papa", "Mummy", "Dost", "Chacha", "Sharma Ji", "Kaam Waali Didi", "Rishtedaar", "Ex", "Boss", "Dadi", "Teacher", "Insta Commenter"];
 export const CHAR_COLOR = {
   Papa: C.blue, Mummy: C.pink, Dost: C.lime, Chacha: C.tangerine, "Sharma Ji": C.lilac, "Kaam Waali Didi": C.tomato,
-  Rishtedaar: C.marigold, Ex: C.pink, Boss: C.blue, Dadi: C.lilac, Teacher: C.lime, "Insta Commenter": C.cyan,
+  Rishtedaar: "#0E9F6E", Ex: C.pink, Boss: C.blue, Dadi: C.lilac, Teacher: C.lime, "Insta Commenter": C.cyan,
 };
 export const LOADING_LINES = [
   ["Papa", "papa ko bata rahe hain..."], ["Chacha", "chacha canada se call kar rahe hain..."], ["Sharma Ji", "sharma ji report card dhoond rahe hain..."],

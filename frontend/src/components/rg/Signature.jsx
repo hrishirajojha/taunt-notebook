@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export const ZigZagBorder = ({ color, size = 26, className = "" }) => {
+export const ZigZagBorder = ({ color, size = 26, className = "", only }) => {
   const id = useId().replace(/:/g, "");
   const half = size / 2;
   return (
@@ -8,7 +8,7 @@ export const ZigZagBorder = ({ color, size = 26, className = "" }) => {
       {[
         ["top", `M0 0 L${size} 0 L${half} ${size} Z`],
         ["bottom", `M0 ${size} L${half} 0 L${size} ${size} Z`],
-      ].map(([pos, d]) => (
+      ].filter(([pos]) => !only || pos === only).map(([pos, d]) => (
         <svg key={pos} className={`zz zz-${pos} ${className}`} style={{ height: size }} aria-hidden="true" data-testid={`zigzag-${pos}`}>
           <defs>
             <pattern id={`${id}-${pos}`} width={size} height={size} patternUnits="userSpaceOnUse">

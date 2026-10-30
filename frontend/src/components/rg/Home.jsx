@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { C } from "../../lib/rabe";
 import { Face } from "./Faces";
-import { Frame } from "./Signature";
+import { ZigZagBorder } from "./Signature";
 import { FormAlert, HomeFooter, Title } from "./HomeParts";
 
 const BUBBLES = [
@@ -73,6 +73,14 @@ const DreamPill = ({ value, onChange, inputRef, nudge }) => {
         spellCheck={false}
         enterKeyHint="go"
         onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
+        onFocus={(e) => {
+          if (window.innerWidth >= 768) return;
+          const el = e.currentTarget;
+          setTimeout(() => {
+            const h = window.visualViewport?.height || window.innerHeight;
+            window.scrollBy({ top: el.getBoundingClientRect().top - h / 3, behavior: "smooth" });
+          }, 350);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
@@ -110,7 +118,7 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
 
   return (
     <main className="home home2" data-testid="home-screen">
-      <Frame zz={C.magenta} size={zz} fixed />
+      <ZigZagBorder color={C.magenta} size={zz} only="top" className="home-zz" />
       <form className="home2-grid" onSubmit={submit} noValidate>
         <div className="home2-left">
           <div className="title-zone">
@@ -131,6 +139,7 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
       </form>
       <HowItWorks />
       <HomeFooter />
+      <ZigZagBorder color={C.magenta} size={zz} only="bottom" className="home-zz" />
     </main>
   );
 }

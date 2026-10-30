@@ -20,6 +20,9 @@ def cutout(img, bgs, tol=58, keep="largest"):
     if n and keep == "largest":
         sizes = ndimage.sum(fg, flab, range(1, n + 1))
         fg = flab == (int(np.argmax(sizes)) + 1)
+    if n and keep == "big":
+        sizes = ndimage.sum(fg, flab, range(1, n + 1))
+        fg = np.isin(flab, [i + 1 for i, s in enumerate(sizes) if s > fg.size * 0.002])
     if n and keep == "center":
         h, w = fg.shape
         sizes = ndimage.sum(fg, flab, range(1, n + 1))
