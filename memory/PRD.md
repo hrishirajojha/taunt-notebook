@@ -74,3 +74,4 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 - Rishtedaar redesigned: puffy curly bob, round glasses, emerald salwar suit, mustard dupatta, laddoo box and phone. The K.O. has swirl eyes, askew glasses and flying laddoos. Mint halo #CDEFDD; CHAR_COLOR emerald #0E9F6E. Raw files: /app/scripts/raw/rish2_taunt.png and rish3_ko.png.
 - The desktop intro dream text is now capped at 10.5cqh, so FIGHT fits from 1280x720 up. iteration_18 passed.
 - Backlog: the K.O. stamp covers part of the K.O. face on mobile; HUD names get cut off on mobile; big gap on the 1024x768 tablet home.
+- Jun 2026: the portrait fight HUD is now a 2-row grid. Row 1 is YOU bar (0.7fr), VS, then the enemy bar (1.8fr); row 2 is the centred round count and dots under a divider. Long names show in full on one line from 360px, wrapping to 2 lines at 320px. The portrait AGLA pill is now 5cqw with smaller padding so long names fit.
