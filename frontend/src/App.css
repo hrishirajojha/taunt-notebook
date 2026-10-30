@@ -20,7 +20,8 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 
 /* frame: zig-zag + medallions */
 .frame { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-.frame-fixed { position: fixed; }
+.frame-fixed { position: absolute; }
+@media (min-width: 768px) { .frame-fixed { position: fixed; } }
 .zz { position: absolute; left: 0; width: 100%; display: block; }
 .zz-top { top: 0; }
 .zz-bottom { bottom: 0; }
@@ -66,7 +67,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 
 /* home */
 .home {
-  min-height: 100vh; min-height: 100dvh; background: var(--marigold); overflow-x: hidden;
+  position: relative; min-height: 100vh; min-height: 100svh; background: var(--marigold); overflow-x: hidden;
   padding: calc(var(--zz) + 24px + var(--safe-top)) 20px calc(var(--zz) + 20px + var(--safe-bottom));
 }
 .title-wrap { position: relative; padding-top: 8px; }
