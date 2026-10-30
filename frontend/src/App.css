@@ -804,5 +804,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   .fight2 .replies { gap: 8px; }
   .fight2 .reply { min-height: 50px; padding: 8px 14px 8px 18px; }
   .fight2 .cur { gap: 0.9cqh; }
-  .f2-char { width: min(60cqw, 30cqh); }
+  .f2-char { width: min(56cqw, 23cqh); }
+  .later .f2-char { width: min(46cqw, 19cqh); }
+  .say-taunt.t-sm { --k: 0.8; }
 }

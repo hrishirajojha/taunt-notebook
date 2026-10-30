@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only fix verification (iteration 14), using /api/fight mocked with max-length text: 109-char taunt (t-sm), 110-char taunt (t-xs) and 80-char replies, for a 2-round loss and a 2-round win. HIGH fix PASSES. At 1440x900, 1536x864, 1600x900, 1366x768, 1280x720 and 1920x1080, in R1 and R2 for both taunt lengths, the prev-round-chip, round label, taunt, both replies and dubara/copy/share are all inside .rc (overflow:hidden). They are below the HUD and above the bottom zig-zag, and no reply text is clipped. Example: 1440x900 R2 with TL109 has actions at 691-741 vs rc bottom 749 and zz 866. 1536x864 R2 has actions at 673-723 vs rc bottom 731. LOW K.O. fix PASSES. On the 2-round WIN K.O., the K.O.! label no longer overlaps the FIGHT RECAP text, checked with a text Range rect at 1280, 1366, 1440, 1536, 1600 and 1920 (e.g. 1440: K.O. at x1108-1244/y123-176, title text at y186-207). LOW mobile fix is PARTIAL. At 390x844 with the 110-char taunt and in round 2, the actions are clear (R1 762-812, R2 749-799 with TL110; R2 787-831 with TL109, text 801-816, zz top 818). But R1 with the 109-char t-sm taunt (5 lines) STILL overlaps: the dubara/copy/share buttons are at 800-844 and their text at 814-829, while the zig-zag top is 818, so the text sits on the zig-zag. Regressions PASS. K.O. recap scrollTop is 0 at every viewport. Home at 1440x900 after 7.5s has scrollHeight 900 == innerHeight. Share PNGs from the K.O. slide (loss and win) are 1080x1920 and not clipped (saved to /tmp/v14_fight-*.png; share-samples not overwritten).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "FightSlide mobile 390x844, round 1 with a ~100-109-char (t-sm) taunt", "issue": "The slide-actions row (buttons 800-844, text 814-829) still overlaps the bottom zig-zag (top 818). The taunt wraps to 5 lines in t-sm, and the savage reply ends at 788. With a 110-char (t-xs) taunt, and in round 2, the row is clear. Fix: on portrait, shrink the t-sm taunt by cqh, reduce the f2-char height, or cut the gap / reply min-height a little more.", "selector": ".fight2 .slide-actions", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Fight round slide, desktop", "issues": ["The character art is hard-cropped at the bottom of .rc/stage (e.g. at y~713 on 1536x864), so the torso ends in a straight cut well above the zig-zag. This is cosmetic and probably intentional."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/flow_v14.py"],
+  "action_items": [
+    "LOW: Mobile 390x844 round 1 with a 109-char (t-sm) taunt: the dubara/copy/share text (814-829) still sits on the bottom zig-zag (818). Reduce the portrait vertical budget by about 30px."
+  ],
+  "critical_code_review_comments": [
+    "On portrait, .rc is display:contents, so the overflow:hidden clipping logic only matters on desktop. Mobile overflow is protected only by the zig-zag overlap, so add a cqh-based font clamp for t-sm on portrait."
+  ],
+  "updated_files": ["/app/tests/flow_v14.py"],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "None (mocked /api/fight via page.route)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run /app/tests/flow_v14.py in browser_automation using g={'page':page}; exec(open(path).read(), g); set g['TL']=109|110; add routes for **/api/session** and **/api/fight** with g['on_session'] and g['on_fight']; then await g['run_view'](w,h). It prints PASS/FAIL per round against the rc bottom and zz top. On mobile, .rc is display:contents (rect 0), so ignore the 'lim0' failures there and compare actions against zz directly. The K.O. overlap check uses a text Range of .recap-title."
+}

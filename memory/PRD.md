@@ -7,7 +7,7 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 - React (CRA), FastAPI, MongoDB
 - Generation: claude-opus-5-5 (strongest, about 8-16s per fight, runs in parallel). Quality check: gpt-5.4-mini, plus a regenerate once if the check fails. Both run through the Emergent LLM key.
 - html-to-image for the 1080x1920 share PNGs
-- Fonts are hosted locally in /public/fonts: Bowlby One, Chango (home headings), Grandstander (body), Press Start 2P, and Yatra One (used only for the title tiles ब/ज/ग, the favicon and the og:image)
+- Fonts are hosted locally in /public/fonts: Bowlby One, Grandstander (body), Gochi Hand (home hint), Press Start 2P, and Yatra One (title tiles ब/ज/ग only). Chango removed (unused).
 
 ## Core rules (current)
 - **Fight length:** 1 or 2 rounds per character (50/50, decided per character at /api/session). 2 rounds go ROUND 1 then AAKHRI VAAR. 1 round is labelled EK HI VAAR.
@@ -54,4 +54,10 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 - P1: accessibility and reduced-motion pass across the story screens (focus outlines on every control, more aria labels)
 - P1: on short phones (667px), a loss recap only shows its last lines until scrolled
 - P2: contrast of the error-screen headline
-- P2: delete the leftover unused .flog / .submit-wrap CSS
+
+## Jun 2026 (this fork)
+- Desktop home: one merged @media(min-width:1200px) block. Fits 100dvh at 1280x720 to 1920x1080. Mummy centred, 5 bubbles around her with no overlaps, sticker clears title and tagline, no title tooltip. Hint -> HOW IT WORKS 40px, steps -> footer 28px, footer -> zig-zag 20px (tighter on screens under 780px tall). All step titles on one line. Hint arrow flipped so it points up at the input.
+- Fight: round 2 shows a one-line R1 chip instead of a clipped recap. Compact sizing for desktop screens under 980px tall. K.O. recap starts at the top with a bottom fade. K.O.! label kept clear of FIGHT RECAP.
+- Share: the card auto-shrinks (--fit) so 2-round recaps and the counter fit above the footer. The stamp sits below the face. Sample PNGs are in /public/share-samples/.
+- Cleanup: removed DreamInput.jsx, QuickPicks/PillGroup, VIBES/PICKS constants, and the old .qp/.pg/.flog/.dream-word CSS. Character images are preloaded at session start.
+- Tests: iteration_11 to iteration_14 all pass (the last mobile long-text overlap was fixed and self-verified).
