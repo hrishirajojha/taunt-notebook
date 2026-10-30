@@ -407,7 +407,7 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 .intro-body, .intro-body * { text-align: center; }
 @container (min-aspect-ratio: 1/1) {
   .intro-body { align-items: center; padding-left: 0; gap: 2.2cqh; }
-  .intro-dream { text-align: center; font-size: clamp(64px, min(9cqw, calc(70cqw / var(--lw))), 220px); max-width: 80cqw; --meme-stroke: 12px; line-height: 1; }
+  .intro-dream { text-align: center; font-size: clamp(40px, min(9cqw, calc(70cqw / var(--lw)), 10.5cqh), 220px); max-width: 80cqw; --meme-stroke: 12px; line-height: 1; }
   .intro-faces { flex-direction: column; gap: 10px; }
   .face-row .face { width: min(110px, 13cqh); margin-left: -18px; }
   .ready { transform: rotate(4deg); }

@@ -76,10 +76,19 @@ const DreamPill = ({ value, onChange, inputRef, nudge }) => {
         onFocus={(e) => {
           if (window.innerWidth >= 768) return;
           const el = e.currentTarget;
-          setTimeout(() => {
-            const h = window.visualViewport?.height || window.innerHeight;
-            window.scrollBy({ top: el.getBoundingClientRect().top - h / 3, behavior: "smooth" });
-          }, 350);
+          const vv = window.visualViewport;
+          let done = false;
+          const place = () => {
+            vv?.removeEventListener("resize", place);
+            if (done) return;
+            done = true;
+            setTimeout(() => {
+              const h = vv?.height || window.innerHeight;
+              window.scrollBy({ top: el.getBoundingClientRect().top - h / 3, behavior: "smooth" });
+            }, 120);
+          };
+          vv?.addEventListener("resize", place);
+          setTimeout(place, 700);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {

@@ -70,3 +70,7 @@ A Gen Z AI taunt predictor for Instagram creator Paritosh Anand (@iamparitoshana
 - Navigation: removed the nav arrows, tap zones, swipe and arrow keys. Enter or Space clicks the on-screen [data-primary] button. The × close stays.
 - iteration_16 passed (26/26 flow checks on desktop and mobile).
 - Backlog: make Rishtedaar look different from Mummy (the two are near-identical); give the mobile HUD name more room.
+- Jun 2026: the home zig-zags are now separate elements (<ZigZagBorder only=top/bottom className=home-zz>). Under 768px they sit in the normal page flow (first and last child). From 768px up they're absolute inside .home, never fixed. On mobile, focusing the input scrolls it to 1/3 of the visual viewport (waits for the visualViewport resize, or 700ms). The viewport meta has interactive-widget=resizes-content.
+- Rishtedaar redesigned: puffy curly bob, round glasses, emerald salwar suit, mustard dupatta, laddoo box and phone. The K.O. has swirl eyes, askew glasses and flying laddoos. Mint halo #CDEFDD; CHAR_COLOR emerald #0E9F6E. Raw files: /app/scripts/raw/rish2_taunt.png and rish3_ko.png.
+- The desktop intro dream text is now capped at 10.5cqh, so FIGHT fits from 1280x720 up. iteration_18 passed.
+- Backlog: the K.O. stamp covers part of the K.O. face on mobile; HUD names get cut off on mobile; big gap on the 1024x768 tablet home.
