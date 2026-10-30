@@ -9,7 +9,7 @@ export const regenerate = (p) => axios.post(`${API}/regenerate`, p, { timeout: 8
 
 export const C = {
   marigold: "#FFB400", magenta: "#E4007C", teal: "#00A19A", lime: "#D4FF3A", blue: "#2F5BFF", tomato: "#FF3B2F",
-  ink: "#0D0D0D", cream: "#FFF7E8", pink: "#FF3E9A", tangerine: "#FF7A1A", lilac: "#C9A7FF", cyan: "#6FE3FF",
+  ink: "#0D0D0D", cream: "#FFF7E8", pink: "#FF3E9A", tangerine: "#FF7A1A", lilac: "#C9A7FF", cyan: "#6FE3FF", purple: "#8A3FFC",
 };
 
 export const CHARACTERS = ["Papa", "Mummy", "Dost", "Chacha", "Sharma Ji", "Kaam Waali Didi", "Rishtedaar", "Ex", "Boss", "Dadi", "Teacher", "Insta Commenter"];

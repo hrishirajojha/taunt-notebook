@@ -31,10 +31,11 @@ const Actions = ({ busy, copied, onDubara, onCopy, onShare, pills }) => (
 
 const CurrentRound = ({ round, label, i, live, refs, onPick }) => (
   <div className="cur" data-testid="current-round">
-    <span className="pixel round-label" key={`l${i}`} data-testid="round-label">{label}</span>
+    <span className="sr-only round-label" key={`l${i}`} data-testid="round-label">{label}</span>
     <div className="say-bubble" key={`b${i}`}>
+      <svg className="bubble-shake" viewBox="0 0 60 60" aria-hidden="true"><path d="M22 4 L14 22 M44 12 L26 30 M54 34 L32 40" stroke="#0D0D0D" strokeWidth="5" strokeLinecap="round" /></svg>
       <p className={`say-taunt ${textSize(round.taunt)}`} data-testid="taunt-text">{round.taunt}</p>
-      <p className="chun" data-testid="chun-label">tera jawab chun 👇</p>
+      <p className="chun" data-testid="chun-label">choose <mark className="hl">your answer</mark> <span className="point" aria-hidden="true">👇</span></p>
     </div>
     <div className="replies">
       {["smart", "savage"].map((k, j) => (
@@ -45,7 +46,7 @@ const CurrentRound = ({ round, label, i, live, refs, onPick }) => (
 );
 
 const NextButton = ({ nextName, isLast, onClick, btnRef, instant }) => (
-  <button type="button" ref={btnRef} className={`next-pill ${instant ? "no-intro" : ""}`} onClick={onClick} data-testid="next-button">
+  <button type="button" ref={btnRef} className={`next-pill ${instant ? "no-intro" : ""}`} onClick={onClick} data-primary data-testid="next-button">
     {isLast ? "RESULT DEKH 🏆 →" : (
       <>
         AGLA: <Face name={nextName} size={44} className="next-face" decorative /> {nextName.replace("Kaam Waali ", "").replace("Insta Commenter", "Insta wala").toUpperCase()} →
@@ -54,7 +55,7 @@ const NextButton = ({ nextName, isLast, onClick, btnRef, instant }) => (
   </button>
 );
 
-export default function FightSlide({ fight, picks, onPick, index, total, settings, zz, isLast, nextName, onNext, onUpdate, onShare, onKo }) {
+export default function FightSlide({ fight, picks, onPick, index, total, settings, zz, isLast, nextName, onNext, onUpdate, onShare, onKo, roundBase = 0, roundTotal = 0 }) {
   const bg = CHAR_COLOR[fight.character];
   const frame = frameFor(bg);
   const n = fight.rounds.length;
@@ -128,7 +129,7 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
     <section className={`slide fight-slide fight2 ${shake ? "shake-screen" : ""} ${shown > 0 ? "later" : ""} ${done ? "ko-mode" : ""}`} data-testid={`slide-${slug(fight.character)}`}>
       <Frame zz={C.magenta} size={zz} />
       <div className="slide-inner">
-        <Hud name={name} enemy={enemy} user={user} pos={index} count={total - 2}>
+        <Hud name={name} enemy={enemy} user={user} pos={roundBase + Math.min(shown, n - 1) + 1} count={roundTotal}>
           {!done && <span key={`u${shown}`} className="pixel dmg dmg-user" aria-hidden="true">-10</span>}
           {dmg > 0 && <span key={`e${live.i}`} className="pixel dmg dmg-enemy" data-testid="damage-pop">-{dmg}</span>}
           {live?.stage === "dodge" && <span className="pixel dmg dmg-enemy dodge-label" data-testid="dodge-label">DODGE!</span>}
@@ -161,7 +162,7 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
                 <div className="end-btns">
                   {lose ? (
                     <>
-                      <button type="button" ref={nextRef} className={`next-pill ${instant ? "no-intro" : ""}`} onClick={() => redo("win")} disabled={busy} data-testid="rematch-button">REMATCH 🔁</button>
+                      <button type="button" ref={nextRef} className={`next-pill ${instant ? "no-intro" : ""}`} onClick={() => redo("win")} disabled={busy} data-primary data-testid="rematch-button">REMATCH 🔁</button>
                       <button type="button" className="next-pill secondary" onClick={onNext} data-testid="next-button">{isLast ? "RESULT DEKH 🏆 →" : "AGLA KAUN? →"}</button>
                     </>
                   ) : (
@@ -173,7 +174,6 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
               {msg && <p className="slide-msg" role="alert">{msg}</p>}
             </div>
           )}
-          {!done && <Actions busy={busy || !!live} copied={copied} onDubara={() => redo(fight.outcome)} onCopy={copy} onShare={onShare} />}
           {!done && msg && <p className="slide-msg" role="alert">{msg}</p>}
         </div>
       </div>

@@ -75,11 +75,11 @@ const VsBurst = () => (
 
 export const Hud = ({ name, enemy, user, pos, count, children }) => (
   <div className="hud hud2">
-    <HealthBar label="TU" color={C.lime} value={user} testId="hud-tu" />
+    <HealthBar label="YOU" color={C.lime} value={user} testId="hud-tu" />
     <VsBurst />
     <HealthBar label={name} color={C.magenta} value={enemy} testId="hud-enemy" />
     {count > 0 && (
-      <div className="hud-pos" data-testid="hud-pos" aria-label={`fight ${pos} of ${count}`}>
+      <div className="hud-pos" data-testid="hud-pos" aria-label={`round ${pos} of ${count}`}>
         <b>{pos}/{count}</b>
         <span className="hud-dots">{Array.from({ length: count }, (_, i) => <i key={i} className={i === pos - 1 ? "on" : i < pos - 1 ? "done" : ""} />)}</span>
       </div>

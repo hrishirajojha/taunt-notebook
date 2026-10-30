@@ -24,7 +24,7 @@ const Intro = ({ settings, chars, total, zz, onNext }) => (
         </div>
         <p className="ab-dekh">ab dekh kaun kya bolega</p>
         <div className="intro-cta">
-          <Pill className="pill-xl intro-pill" onClick={onNext} data-testid="fight-button">FIGHT →</Pill>
+          <Pill className="pill-xl intro-pill" onClick={onNext} data-primary data-testid="fight-button">FIGHT →</Pill>
           <p className="intro-help" data-testid="intro-help">har insaan se ek chhoti si ladai. jawab chun, bolti band kar 🥊</p>
         </div>
       </div>
@@ -88,42 +88,27 @@ const Summary = ({ list, picks, settings, total, zz, onHome, onRegenAll, onShare
   );
 };
 
-export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, onUpdate }) {
+export default function Story({ fights, settings, zz, onHome, onRegenAll, onUpdate }) {
   const list = settings.characters.filter((c) => fights[c]?.status !== "failed").map((c) => ({ character: c, fight: fights[c]?.fight }));
   const total = list.length + 2;
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState({});
   const [share, setShare] = useState(null);
-  const [hot, setHot] = useState(false);
-  const touch = useRef(null);
-  const go = useCallback((d) => {
-    setHot(false);
-    setIdx((i) => Math.min(total - 1, Math.max(0, i + d)));
-  }, [total]);
+  const cardRef = useRef(null);
+  const go = useCallback((d) => setIdx((i) => Math.min(total - 1, Math.max(0, i + d))), [total]);
 
   useEffect(() => {
     const k = (e) => {
-      if (share || e.target.closest?.("input, textarea")) return;
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (share || (e.key !== "Enter" && e.key !== " ") || e.target.closest?.("button, a, input, textarea")) return;
+      const btn = cardRef.current?.querySelector("[data-primary]:not(:disabled)");
+      if (btn) { e.preventDefault(); btn.click(); }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [go, share]);
+  }, [share]);
 
-  const tap = (e) => {
-    if (wide || e.target.closest("button, a, input, .recap-wrap")) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    go(e.clientX - box.left > box.width * 0.4 ? 1 : -1);
-  };
-  const onTouchStart = (e) => { touch.current = e.touches[0].clientX; };
-  const onTouchEnd = (e) => {
-    if (touch.current == null) return;
-    const dx = e.changedTouches[0].clientX - touch.current;
-    touch.current = null;
-    if (Math.abs(dx) > 50) { e.preventDefault(); go(dx < 0 ? 1 : -1); }
-  };
-
+  const rounds = list.map((x) => x.fight?.rounds.length || 1);
+  const roundTotal = rounds.reduce((a, b) => a + b, 0);
   const cur = list[Math.min(idx, total - 1) - 1];
   let slide;
   if (idx === 0) slide = <Intro settings={settings} chars={list.map((x) => x.character)} total={total} zz={zz} onNext={() => go(1)} />;
@@ -143,7 +128,8 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
         zz={zz}
         isLast={idx === total - 2}
         nextName={list[idx]?.character}
-        onKo={setHot}
+        roundBase={rounds.slice(0, idx - 1).reduce((a, b) => a + b, 0)}
+        roundTotal={roundTotal}
         onNext={() => go(1)}
         onUpdate={(f) => { setPicks((p) => ({ ...p, [c]: [] })); onUpdate(c, f); }}
         onShare={() => setShare({ kind: "char", c })}
@@ -172,12 +158,12 @@ export default function Story({ fights, settings, zz, wide, onHome, onRegenAll, 
   return (
     <main className="story" style={{ background: slideBg }} data-testid="story-screen">
       <Frame zz={f.zz} size={zz} className="story-frame" />
-      <div className="story-card" onClick={tap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} data-testid="story-card">
+      <div className="story-card" ref={cardRef} data-testid="story-card">
         {slide}
-        <button type="button" className="close-x" onClick={onHome} aria-label="close, wapas ghar" data-testid="close-story">×</button>
+        <button type="button" className="close-x" onClick={onHome} aria-label="close, back to home" data-testid="close-story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" /></svg>
+        </button>
       </div>
-      <button type="button" className="nav-arrow nav-prev" onClick={() => go(-1)} disabled={idx === 0} aria-label="pichla slide" data-testid="nav-prev">‹</button>
-      <button type="button" className={`nav-arrow nav-next ${hot ? "hot" : ""}`} onClick={() => go(1)} disabled={idx === total - 1} aria-label="agla slide" data-testid="nav-next">›</button>
       {exportNode}
     </main>
   );
