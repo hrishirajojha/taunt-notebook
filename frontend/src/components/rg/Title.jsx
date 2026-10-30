@@ -6,7 +6,7 @@ const JA = "\u091C";
 const BA = "\u092C";
 const GA = "\u0917";
 const FINAL = 9;
-const STEPS = [[1, 800], [2, 1400], [3, 1700], [4, 2400], [5, 3300], [6, 3700], [7, 4200], [8, 4800], [9, 5200]];
+const STEPS = [[1, 800], [2, 1400], [3, 1700], [4, 2400], [5, 3300], [6, 3700], [7, 4200], [8, 5200], [9, 5600]];
 
 const Tile = ({ tref, bg, rot, ch, className = "" }) => (
   <span ref={tref} className={`t-tile ${className}`} style={{ background: bg, "--rot": `${rot}deg` }}>
@@ -24,6 +24,13 @@ const Speed = () => (
   <svg className="t-speed" viewBox="0 0 30 40" aria-hidden="true">
     <path d="M6 0 L6 26 M15 0 L15 34 M24 0 L24 22" stroke={C.ink} strokeWidth="3" strokeLinecap="round" />
   </svg>
+);
+
+const Dhakka = () => (
+  <span className="t-dhakka" data-testid="title-dhakka" aria-hidden="true">
+    <svg viewBox="0 0 40 40" preserveAspectRatio="none"><path d="M20.0 0.0 L23.4 4.9 L28.7 2.0 L29.7 7.9 L35.6 7.5 L34.0 13.3 L39.5 15.5 L35.5 20.0 L39.5 24.5 L34.0 26.7 L35.6 32.5 L29.7 32.1 L28.7 38.0 L23.4 35.1 L20.0 40.0 L16.6 35.1 L11.3 38.0 L10.3 32.1 L4.4 32.5 L6.0 26.7 L0.5 24.5 L4.5 20.0 L0.5 15.5 L6.0 13.3 L4.4 7.5 L10.3 7.9 L11.3 2.0 L16.6 4.9 Z" fill={C.lime} stroke={C.ink} strokeWidth="1.6" strokeLinejoin="round" /></svg>
+    <b className="pixel">DHAKKA!</b>
+  </span>
 );
 
 const R0 = 20;
@@ -70,9 +77,10 @@ const useTitleTimeline = () => {
   }, [run]);
   useEffect(() => {
     if (phase >= FINAL) return undefined;
-    const evs = ["pointerdown", "wheel", "touchmove", "keydown", "scroll"];
-    evs.forEach((e) => window.addEventListener(e, skip, { passive: true }));
-    return () => evs.forEach((e) => window.removeEventListener(e, skip));
+    const evs = ["pointerdown", "wheel", "touchmove", "keydown"];
+    const onUser = (e) => e.isTrusted && skip();
+    evs.forEach((e) => window.addEventListener(e, onUser, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, onUser));
   }, [phase, skip]);
   const replay = () => phase >= FINAL && !REDUCED && Date.now() - skippedAt.current > 600 && setRun((r) => r + 1);
   return [phase, replay];
@@ -107,7 +115,7 @@ export const Title = () => {
   const done = phase >= FINAL;
   return (
     <div className="title-wrap">
-      <span className="title-box">
+      <span className={`title-box ${phase === 7 ? "impact" : ""}`}>
       <TitleBurst side="left" on={phase >= 8} />
       <TitleBurst side="right" on={phase >= 8} />
       <h1 className={`title ${done ? "done" : ""}`} aria-label="RABE GAITER" data-testid="app-title" onClick={replay}>
@@ -118,6 +126,7 @@ export const Title = () => {
             {phase === 4 && <Burst />}
           </span>
           E
+          {phase >= 5 && phase <= 7 && <span className="pixel t-say t-jaiter" data-testid="title-jaiter">JAITER??</span>}
         </span>
         <span className="t-line" aria-hidden="true">
           <span className="t-slot">
@@ -129,14 +138,13 @@ export const Title = () => {
               </span>
             )}
             {(phase === 4 || phase === 7) && <Burst className={phase === 7 ? "big" : ""} />}
+            {phase === 7 && <Dhakka />}
           </span>
           AITER
         </span>
       </h1>
       </span>
       {phase >= 1 && phase <= 3 && <span className="pixel t-say t-wait">WAIT...</span>}
-      {phase >= 5 && phase <= 7 && <span className="pixel t-say t-jaiter">JAITER??</span>}
-      {phase === 7 && <span className="pixel t-say t-dhakka">DHAKKA!</span>}
       <Sticker bg={C.magenta} rot={-6} className={`samjhe ${done ? "pop" : "pre"}`} aria-hidden={!done || undefined} data-testid={done ? "samjhe-sticker" : undefined}>samjhe samjhe? 😏</Sticker>
     </div>
   );
