@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend testing of the RABE GAITER home fixes (title burst lines, Mummy reaction cloud, clicks during the title animation, KO pill clipping, reduced motion, placeholder font). I checked the layout with measured bounding boxes at 1440x900, 1280x800, 1100x800, 390x844 and 375x812, and ran the fight flows with mocked /api/session and /api/fight. Everything requested passes. One strict geometry check failed on mobile: the .tb-left SVG box starts at left = -4px, though the drawn lines start at x=15px and look fine.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TitleBurst (mobile <1100px)", "issue": "The .tb-left SVG box has getBoundingClientRect().left = -4px at 390 and 375 wide, so the requested check 'left >= 0' fails. The drawn lines start at x=15px and there is no horizontal scroll, so users see nothing wrong. Cause: the 56px SVG uses right:100% next to the title box, but .title-wrap only has 34px left padding plus 18px page padding (h1 left = 52px).", "selector": ".tb-left", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "verified": [
+    "At all 5 viewports after 6-7s: .tb-left and .tb-right have class 'on' (animations tbpop and tbpulse, transform scale 1). The right edge of tb-left <= h1 left, and the bottoms of both <= h1 top (desktop: SVG bottom 128 vs h1 top 138; line ink is about 16px above the h1 top). tb-right left = h1 right. No horizontal scroll (scrollWidth equals innerWidth).",
+    "Each burst has 3 lines with the same computed stroke width (8px desktop, 5px at 1099px and below) and round caps. Angles are -60/-35/-10 on the left and +60/+35/+10 on the right, so they are mirrored with equal 25-degree gaps. Lengths in viewBox units are 48/58/48 (middle about 21% longer): 48px on desktop and about 30px on mobile (56/90 scale).",
+    "Bursts are hidden early in the animation (screenshot at 375 wide, 0.5s).",
+    ".rx-hero is inside the viewport and inside .rx-cloud, and .rx-cloud is inside .home2-right at 1440, 1280, 1100 and 375 (cloud width 676px at 1440, under the 700px max).",
+    "Desktop bubbles: Mummy/Papa top-left/top-right, Dost/Chacha mid-left/mid-right (they touch the edges of the hero box), Boss bottom-left. Tails exist (::after) and point toward Mummy. Mobile shows 3 bubbles. The Boss bubble overlaps only the edge of the hero halo (about 13px), not her face.",
+    "Generate tap at about 1.3-1.5s with an empty input shows dream-note (mobile and desktop). Typing 'singer' and tapping at about 1.6s goes to story-screen / slide-intro, so the click is no longer lost.",
+    ".title-zone height is the same at 0.5s and 6.5s (243.6px at 390 wide), and the generate button does not move, so the layout jump is fixed.",
+    "1440x900 mocked KO: across 12 samples during the pulse, next-button (win) and rematch-button (lose) stay fully inside their clipping ancestors (the slide and the story). Nothing is clipped.",
+    "prefers-reduced-motion: bursts have class 'on', animation none and scale(1) right away and stay still. The title is 'done' and the samjhe sticker is shown at once.",
+    "Placeholder/input font is 16px at 375 wide."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Optional: at widths below 1100px, increase .home2 .title-wrap padding-left (about 38px or more), or move .tb-left slightly right, so the .tb-left SVG box is not at -4px. Visually it is already fine."
+  ],
+  "critical_code_review_comments": [
+    "App.css is 788 lines, over the 700-line guideline, and keeps stacking override sections ('v5 fixes', 'title burst lines', 'reaction cloud'). Consider splitting it into home.css and fight.css and merging the duplicated .rx-bubble rules.",
+    "The title timeline starts only after document.fonts.ready, so phase 8 (bursts on) happens about 4.8s after fonts load, not after page load. On slow networks the bursts appear later than 4.8s. This is expected behaviour, not a bug."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "98% (one strict SVG-box check fails on mobile by 4px, with no visual impact)"},
+  "seed_data_creation": "none; fights mocked via page.route",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Mock with page.route('**/api/session') returning {session_id, characters: request.characters} and '**/api/fight' returning {character, outcome: 'win'|'lose', counter, rounds:[{taunt,smart,savage}]}. Flow: dream-input -> generate-button -> fight-button -> reply-smart -> next-button or rematch-button. Burst lines are measured through .tb-left/.tb-right and their <line> children."
+}
