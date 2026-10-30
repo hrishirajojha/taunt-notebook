@@ -1,0 +1,33 @@
+{
+  "summary": "Checked the desktop one-screen home layout (v2 alignment) at 1280x720, 1440x900 and 1920x1080 by measuring getBoundingClientRect after 7s, and ran a mobile 375x812 regression check. PASS: no scrolling (scrollHeight === innerHeight at all 3 sizes), footer bottom <= innerHeight-26 (684/864/1044), footer centred, burst-line tops >= 26 (27/92/126), no bubble-bubble overlap, hero and bubbles inside the viewport and .home2-right, .rx-cloud is the same height as the left column, grid is 1440px max and centred at 1920, vertical centring diff -4/-8/-12px, 4 equal-width hiw steps with the same top, p.left === h3.left, arrows at title height, hint does not overlap hiw, mobile scrolls and the empty submit shows dream-note. FAIL: (a) the samjhe sticker overlaps the h1 box by about 11-12px and is only about 4.8px from the headline (needs >= 10, target 16) at all 3 sizes; (b) bubbles b2/b3/b4 cut into the top 60% of the .rx-hero box (b2/b3 right edge is about 14px inside the hero's left edge; haloDist is -12px); (c) the Mummy bubble b1 is not centred above her head: the floaty/bubblein animation overrides `translate: -50% 0`, so b1's left edge sits at the hero's centre x (shifted right by about 125px).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "samjhe sticker", "issue": "Sticker bbox overlaps the h1[data-testid=app-title] bbox: at 1280 the h1 bottom is 254 and the sticker top is 243; at 1920 the h1 bottom is 489 and the sticker top is 477. The sticker-to-headline gap is 4.8px at every size (the spec says about 16px). Cause: `.home2 .samjhe { margin-top: 0 }` in the last @media(min-width:1200px) block, plus the rotation enlarging the bbox and the `margin: 6px -4px 16px 0` bottom margin not producing 16px (check the headline margin / transform). Fix: add about 10-14px margin-top and make sure margin-bottom is about 16px.", "selector": ".home2 .samjhe", "priority": "HIGH"},
+      {"component": "Mummy bubble b1", "issue": "`.rx-bubble.b1 { translate: -50% 0 }` is overridden by the bubble animations (computed translate is '0px -4.5px'), so b1 starts at the hero's centre x and sits to the right of her head instead of centred above it. Its tail (left: calc(50%-12px)) points right of her head. Fix: use a margin-left of -125px (or a left: calc(50% - 125px)) instead of the translate property, or put the -50% into the keyframes.", "selector": ".rx-bubble.b1", "priority": "MEDIUM"},
+      {"component": "Side bubbles b2/b3/b4", "issue": "Bubble rects reach into the hero box: b2/b3 right edge = 856 vs hero left 842 at 1280 (about 14px), and b4 likewise on the right (left offset is var(--h)/2 - 14px). At 1920, b2/b4 overlap the halo/burst lines. The spec asks that bubbles do not overlap the face area (top 60% of the hero box). Fix: change the -14px offset to >= 0 (e.g. +4px), keeping the gap to the halo <= 40px.", "selector": ".rx-bubble.b2,.b3,.b4", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop 1280x720", "issues": ["The page is very tight: .home2-grid top is 25px (1px over the 26px zig-zag; the burst lines are at 27) and the hand-hint is only 3.4px above the HOW IT WORKS rule. Everything fits, but there is no breathing room."]},
+      {"screen": "HOW IT WORKS", "issues": ["Step 3 'Jawab chun, bolti band kar' wraps to 2 lines at all 3 desktop sizes, so its number/icon is vertically centred (number top 567.5 vs 563.8 for the others) and its description starts lower (607 vs 600). The steps still share the same top, but the number row is not level across the 4 steps. Consider align-items:start on .hiw-step, or nowrap."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Move the samjhe sticker down so it clears the h1 bbox, with >= 10px (ideally 16px) to .headline at 1280/1440/1920",
+    "Fix b1 centring: the translate property is overwritten by the bubble animations; use margin-left/left calc instead",
+    "Push b2/b3 left and b4/b5 right so they don't intrude into the .rx-hero box (currently -14px overlap)",
+    "Optional: align the hiw number/icon to the top so step 3's 2-line title doesn't shift its number"
+  ],
+  "critical_code_review_comments": [
+    "App.css has 4 stacked @media(min-width:1200px) blocks (one-screen, a second override, v2 alignment, final) that override each other (e.g. .samjhe position/margin, .tb size, title-wrap padding). This is hard to reason about; merge them into one block.",
+    "translate is used for positioning (.rx-hero, .rx-bubble.b1) while animations also animate translate, which causes conflicts."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "about 75% (core one-screen fit, centring, hiw, footer and mobile pass; sticker gap, bubble/hero overlap and b1 centring fail)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Measure with JS getBoundingClientRect after 7s at 1280x720, 1440x900 and 1920x1080: sticker vs h1/headline, bubbles vs the hero top 60%, b1 centre vs the hero centre x, and grid centring (above = grid.top-26, below = hiw.top-grid.bottom). Mobile 375x812 passed (scrolls, dream-note shows)."
+}

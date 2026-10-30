@@ -110,7 +110,7 @@ export const Title = () => {
       <span className="title-box">
       <TitleBurst side="left" on={phase >= 8} />
       <TitleBurst side="right" on={phase >= 8} />
-      <h1 className={`title ${done ? "done" : ""}`} aria-label="RABE GAITER" data-testid="app-title" onClick={replay} title="tap to replay">
+      <h1 className={`title ${done ? "done" : ""}`} aria-label="RABE GAITER" data-testid="app-title" onClick={replay}>
         <span className="t-line" aria-hidden="true">
           RA
           <span className="t-slot">

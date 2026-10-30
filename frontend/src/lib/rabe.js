@@ -17,10 +17,6 @@ export const CHAR_COLOR = {
   Papa: C.blue, Mummy: C.pink, Dost: C.lime, Chacha: C.tangerine, "Sharma Ji": C.lilac, "Kaam Waali Didi": C.tomato,
   Rishtedaar: C.marigold, Ex: C.pink, Boss: C.blue, Dadi: C.lilac, Teacher: C.lime, "Insta Commenter": C.cyan,
 };
-export const PICKS = ["shayar", "youtuber", "startup founder"];
-export const PICK_COLORS = [C.magenta, C.blue, C.teal, C.lime];
-export const VIBES = ["desi drama", "sarcasm", "meme", "trash talk"];
-export const VIBE_COLORS = { "desi drama": [C.magenta, C.cream], sarcasm: [C.blue, C.cream], meme: [C.lime, C.ink], "trash talk": [C.teal, C.cream] };
 export const LOADING_LINES = [
   ["Papa", "papa ko bata rahe hain..."], ["Chacha", "chacha canada se call kar rahe hain..."], ["Sharma Ji", "sharma ji report card dhoond rahe hain..."],
   ["Rishtedaar", "rishtedaar group pe forward kar rahe hain..."], ["Mummy", "mummy chappal dhoond rahi hain..."], ["Dadi", "dadi ne chasma lagaya..."],
@@ -30,7 +26,7 @@ export const LOADING_LINES = [
 export const DMG = { smart: 40, savage: 55 };
 export const roundLabel = (n, i) => (n === 1 ? "EK HI VAAR" : i === n - 1 ? "AAKHRI VAAR" : "ROUND 1");
 export const FALLBACK = "rishtedaar abhi busy hain, dubara try kar";
-export const DEFAULT_SETTINGS = { dream: "", vibe: "desi drama" };
+export const DEFAULT_SETTINGS = { dream: "" };
 export const FIGHTERS = 3;
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
