@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of the title animation DHAKKA fix (iteration 15). ALL PASS. Times are ms from timeline start (fonts-ready), logged by a MutationObserver plus a rAF sampler with no interaction. At 1440x900 and 375x812 (both): JAITER+ 3299, drop+ 3700, impact/DHAKKA+/shake+/shoved+ 4199-4200, DHAKKA- 5199 (1000ms on screen; opacity 1 until ~5000, then fades to 0.16-0.23 by 5130), settle+ 5199, done+ 5599. No step was skipped. DHAKKA has font 'Press Start 2P', color #0d0d0d, rotate -8deg, z-index 40, and a scale bounce 0 -> 1.29 -> 0.92 -> 1. Desktop rect x54-254/y115-250 at peak scale; the ग tile is at x128/y216. Mobile rect x9-159/y68-169; ग at x62/y150. So it is up-left of ग and fully inside the viewport. The screenshot at 4500ms shows it rendered on top of the title letters, not clipped. The shoved ज moves left and spins: desktop x124 -> 4(4480) -> -170(4614) -> -519(4814), rotate 0 -> -540deg in 600ms. Mobile x60 -> -38 -> -248, -540deg. It exits past the page's left edge, which is allowed. JAITER?? is right of line 1 and does not cover letters: desktop x581-712 (line box ends 576); mobile x289-370 inside vw 375. Skip works: a real mouse click and a real keypress at ~3900ms give .title.done within ~5ms. A viewport resize and synthetic (untrusted) pointerdown/keydown do NOT skip. Regression: desktop home after the animation has scrollHeight 900 == innerHeight 900. Videos (8.9s each, recorded from page load with no interaction) are saved and served with HTTP 200 video/webm: /share-samples/title-desktop.webm (1440x900) and /share-samples/title-mobile.webm (375x812). Frames at 5.1s and 5.5s show DHAKKA + starburst + the flying ज. No MP4 was made because ffmpeg is not installed in the container.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home title at 375px, during DHAKKA", "issues": ["The DHAKKA starburst (122x82) is large next to the 223px-wide title. It fully covers 'RA' of line 1 for ~1s. This is allowed by the spec ('on top of letters'), but a slightly smaller mobile width (e.g. clamp(96px, ...)) would keep R partly visible."]},
+      {"screen": "Home title, JAITER?? label", "issues": ["The label sits after the t-line box, which is as wide as line 2 (AITER). So it floats ~100px right of the visible 'E' on desktop and only 5px from the right viewport edge on 375px. It is readable and not clipped. Optional: anchor it to the E glyph."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/title_v15.py"],
+  "action_items": [
+    "Optional: ffmpeg is unavailable, so only .webm videos were produced. Install ffmpeg if MP4 copies are required.",
+    "Optional/LOW: Shrink .t-dhakka slightly on narrow viewports, and consider anchoring JAITER?? closer to the E."
+  ],
+  "critical_code_review_comments": [
+    ".t-dhakka has pointer-events:none, so elementFromPoint cannot prove it is on top. On-top status was verified visually (z-index 40, screenshots). Future tests should rely on screenshots."
+  ],
+  "updated_files": ["/app/tests/title_v15.py", "/app/frontend/public/share-samples/title-desktop.webm", "/app/frontend/public/share-samples/title-mobile.webm"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "/app/tests/title_v15.py defines INIT (add_init_script: MutationObserver into window.__log and a rAF sampler into window.__fr) and SAMPLE (evaluate fn). Timeline start = time of 'wait+' minus 800. Use new browser contexts via page.context.browser.new_context(record_video_dir=...) for video recording."
+}
