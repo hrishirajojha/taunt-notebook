@@ -154,7 +154,8 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
             <MemeText as="p" className="cur-taunt t-md busy-line" data-testid="busy-line">RUKO ZARA...</MemeText>
           ) : (
             <>
-              {(shown > 0 || done) && <Recap fight={fight} picks={picks} upto={done ? n : shown} counter={done && lose && fin >= 1} logRef={logRef} title={done} />}
+              {done && <Recap fight={fight} picks={picks} upto={n} counter={lose && fin >= 1} logRef={logRef} title />}
+              {!done && shown > 0 && <PrevChip kind={picks[0]} text={fight.rounds[0][picks[0]]} hit={hitAt(fight, picks, 0)} />}
               {!done && <CurrentRound round={fight.rounds[shown]} label={roundLabel(n, shown)} i={shown} live={live} refs={refs} onPick={pick} />}
             </>
           )}
@@ -183,6 +184,14 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
     </section>
   );
 }
+
+const PrevChip = ({ kind, text, hit }) => (
+  <p className={`prev-chip ${kind}`} data-testid="prev-round-chip">
+    <b className="pixel">R1</b>
+    <span>TU: {text}</span>
+    <b className="pixel prev-hit">-{hit}</b>
+  </p>
+);
 
 export const WaitSlide = ({ character, index, total, zz }) => {
   const bg = CHAR_COLOR[character];

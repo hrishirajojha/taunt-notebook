@@ -20,6 +20,15 @@ const embedFonts = () => {
   return fontCssPromise;
 };
 
+const fitCard = (node) => {
+  const recap = node.querySelector(".share-card .recap");
+  const limit = node.querySelector(".export-footer").getBoundingClientRect().top - 10;
+  for (let k = 1; recap && k > 0.5 && recap.getBoundingClientRect().bottom > limit; ) {
+    k -= 0.05;
+    node.style.setProperty("--fit", k.toFixed(2));
+  }
+};
+
 const svgsReady = (node) =>
   Promise.all([...node.querySelectorAll("svg")].map((s) => new Promise((r) => (s.getBBox ? r() : setTimeout(r, 30)))));
 
@@ -34,6 +43,7 @@ export default function ShareFlow({ children, bg, fileName, onClose }) {
         await document.fonts.ready;
         await svgsReady(ref.current);
         await nextFrame();
+        fitCard(ref.current);
         const opts = { width: 405, height: 720, pixelRatio: 1080 / 405, backgroundColor: bg, cacheBust: true };
         await toPng(ref.current, opts);
         const u = await toPng(ref.current, opts);

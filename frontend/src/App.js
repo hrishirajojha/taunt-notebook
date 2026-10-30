@@ -4,6 +4,7 @@ import { CHARACTERS, DEFAULT_SETTINGS, FIGHTERS, cleanFight, createSession, erro
 import Home from "@/components/rg/Home";
 import { ErrorScreen } from "@/components/rg/Loading";
 import Story from "@/components/rg/Story";
+import { charSrc } from "@/components/rg/Faces";
 
 const MAX_WAIT = 90000;
 
@@ -43,6 +44,7 @@ export default function App() {
     const alive = () => token.current === me;
     const t0 = performance.now();
     setSent(payload);
+    payload.characters.forEach((c) => ["taunt", "ko"].forEach((x) => { new Image().src = charSrc(c, x); }));
     setFights(Object.fromEntries(payload.characters.map((c) => [c, { status: "pending" }])));
     setGenKey((k) => k + 1);
     setScreen("story");

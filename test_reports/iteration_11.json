@@ -1,0 +1,40 @@
+{
+  "summary": "E2E retest with the real LLM backend and page.route forcing of /api/fight. BACKEND 9/9 pytest pass (session, fight, rounds override, 404/422 validation, regenerate win-2 / lose-1 with counter, no em/en dashes). HOME DESKTOP 1280x720/1440x900/1920x1080 ALL PASS: scrollHeight === innerHeight; no bubble-bubble overlap; no bubble in the hero's top 60%; hero centred in .home2-right (diff 0px); sticker clears the title and tagline (gap 14/17/17px); no title attribute on app-title; rx-tag does not cover bubble text (rect bboxes touch by under 0.5px, text line rects are clear); hand-hint does not overlap how-it-works; hand-hint font is Gochi Hand. FONTS: Gochi Hand, Grandstander, Bowlby One and Press Start 2P load from /fonts/ on the same origin, with zero fonts.googleapis/gstatic requests. Chango reports unloaded because no element ever uses it (see code review). MOBILE 390x844: home scrolls (1626 > 844), empty submit shows dream-note, typing + submit starts the flow, Enter submits. FULL FLOW (mobile and desktop) PASS: intro -> FIGHT -> 1-round fight (EK HI VAAR) -> 2-round fight (ROUND 1 then AAKHRI VAAR) -> HP drops (100 -> 60 -> 0, or 100 -> 0) -> taunt image swaps to *_ko.webp at K.O., BOLTI BAND stamp, AGLA: <name> next pill -> loss path (DODGE! label, DODGE! finisher, COUNTER! line, TERI BOLTI BAND! 😭 stamp, enemy HP 15, TU HP 0, REMATCH + AGLA KAUN?/RESULT DEKH) -> REMATCH calls /api/regenerate with outcome=win and the same rounds (1 or 2) and the replayed fight ends in a win -> summary (FLAWLESS VICTORY, stats) -> naya sapna returns home. Copy text format is correct for both win and loss (Name: \"..\" / Main: \"..\" / BOLTI BAND! or counter + TERI BOLTI BAND! / via rabe gaiter, no dashes). No horizontal overflow and both reply buttons fully visible with unclipped text at both viewports. SHARE: all exported PNGs are 1080x1920 with the custom fonts rendering (Press Start 2P, Bowlby, Grandstander, Yatra deva). FAIL: the fight share card overflows for 2-round fights. In the 2-round loss card the COUNTER! line is cut off entirely and the DODGE! badge sits under the footer; in the 2-round win card the -60 damage badge sits under the footer.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/fight", "issue": "An occasional PARSE_FAIL on attempt 1 (Chacha, 17.5s) retries successfully, but the total time was about 33s. Not a failure, just latency."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ShareCard (FightParts.jsx) export, 2-round fights", "issue": "The export node is a fixed 405x720 (1080x1920 at 2.67x). With 2 rounds of typical-length text, the Recap overflows: last .rb bottom 701 and .rb-dmg bottom 701 vs .export-footer bottom 690. In fight-lose.png (2 rounds) the COUNTER! block is completely missing (clipped) and DODGE! is hidden behind the footer; in the 2-round win PNG the -60 badge is behind the footer. The 1-round win card and the summary PNG are fine. Fix: shrink the ShareCard face/stamp/kahe for 2-round cards (e.g. a .share-card.r2 class with a smaller ko-face, smaller recap font, tighter gaps), or scale the text with container units based on content, and make sure the counter block always fits.", "selector": ".share-card .recap-wrap / .export-footer", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Fight round 2 (mobile 390x844 and desktop 1440x900)", "issues": ["During round 2 the round-1 recap (.recap-wrap) is squeezed to about 39px tall (scrollHeight 168), so it shows only a cut-off fragment of the user's lime sticker jammed under the HUD on desktop and under the face on mobile. It looks clipped, not intentional. Consider showing a compact one-line 'R1: TU ...' chip, or giving the recap a mask fade like the ko-mode."]},
+      {"screen": "Share card (fight)", "issues": ["The share PNG background uses CHAR_COLOR (Boss = blue, Ex = pink) while the on-screen fight slide is always marigold. This may be intentional; confirm with the user.", "In the share card the BOLTI BAND stamp covers most of the small KO face (Boss: only the eyes are visible above the stamp)."]},
+      {"screen": "Fight slide entry", "issues": ["The character image (/chars/*_taunt.webp) is not loaded when the slide appears (an empty halo circle shows for a moment). Preload the 3 characters' taunt and ko images once the session characters are known."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rabe_flow_v11.py", "/app/tests/flow_v11.py", "/app/test_reports/pytest/pytest_v11.xml"],
+  "action_items": [
+    "HIGH: Fix the 2-round ShareCard overflow so the COUNTER! block, DODGE!/-N badge and the full recap fit above .export-footer in the 405x720 export (see /app/frontend/public/share-samples/fight-lose.png)",
+    "MEDIUM: Make the round-2 recap strip not look clipped (39px window into a 168px log)",
+    "LOW: Chango @font-face is loaded nowhere: --heading var is defined in App.css but never used. Either apply it or remove Chango from fonts.css/public/fonts",
+    "LOW: Preload character webp images at session start"
+  ],
+  "critical_code_review_comments": [
+    "App.css line 6: `--heading: \"Chango\"...` is never referenced (grep var(--heading) = 0 hits), so the Chango font is dead weight and document.fonts.check('20px Chango') is false.",
+    "FightSlide.jsx: `bg` and `frame` (lines 58-59) are computed but unused. Dead code left after the cleanup.",
+    "The next-pill and nav-next.hot run infinite animations, so Playwright sees them as 'not stable'. Tests need force=True. Fine for users; just noting it for future test agents.",
+    "No references to the removed DreamInput/QuickPicks/PillGroup/VIBES/PICKS or the .qp/.pg/.flog/.dream-word classes remain. The cleanup is clean."
+  ],
+  "updated_files": ["/app/backend/tests/test_rabe_flow_v11.py", "/app/tests/flow_v11.py", "/app/frontend/public/share-samples/fight-win.png", "/app/frontend/public/share-samples/fight-lose.png", "/app/frontend/public/share-samples/summary.png"],
+  "success_rate": {"backend": "100% (9/9)", "frontend": "about 90% (home, fonts, flow, copy, rematch and layout pass; the 2-round share card overflows)"},
+  "seed_data_creation": "none (TEST_ dreams logged to generations/sessions collections by the API tests)",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/flow_v11.py via exec(open(...).read(), g) with g={'page': page}, then await g['setup'](). It patches clipboard into window.__copied and routes /api/session (to learn the char order) and /api/fight (idx0 -> 1 round, idx1 -> 2 rounds win, idx2 -> 2 rounds lose). Use route.fetch(timeout=90000), because the LLM retry can take more than 30s. Click next-button/nav-next with force=True. Saved PNGs are in /app/frontend/public/share-samples/. Main item to retest: the 2-round share card (win and lose) must show all recap items plus COUNTER above the footer.",
+  "test_credentials": "none needed (no auth)"
+}
