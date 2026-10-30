@@ -34,6 +34,11 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 
 CHARACTERS = ["Papa", "Mummy", "Dost", "Chacha", "Sharma Ji", "Kaam Waali Didi", "Rishtedaar",
               "Ex", "Boss", "Dadi", "Teacher", "Insta Commenter"]
+VIBE_FOR = {
+    "Papa": "desi drama", "Mummy": "desi drama", "Dost": "trash talk", "Chacha": "desi drama", "Sharma Ji": "sarcasm",
+    "Kaam Waali Didi": "sarcasm", "Rishtedaar": "desi drama", "Ex": "sarcasm", "Boss": "sarcasm", "Dadi": "desi drama",
+    "Teacher": "sarcasm", "Insta Commenter": "meme",
+}
 VIBE_HINT = {
     "desi drama": "filmy, dramatic Bollywood-style dialogue",
     "sarcasm": "dry, deadpan sarcasm",
@@ -120,7 +125,7 @@ ERR = "rishtedaar abhi busy hain, dubara try kar"
 class Settings(BaseModel):
     dream: str = Field(min_length=1, max_length=40)
     savage_level: int = Field(default=3, ge=1, le=5)
-    vibe: Vibe
+    vibe: Optional[Vibe] = None
     language: Language = "hinglish"
 
     @field_validator("dream")
@@ -188,7 +193,7 @@ def build_prompt(s, character, lose, n):
         f"Character: {character}\n"
         f"Rounds: {n}\n"
         f"Savage level: {s.savage_level}/5 ({SAVAGE_HINT[s.savage_level]})\n"
-        f"Vibe: {s.vibe} ({VIBE_HINT[s.vibe]})\n"
+        f"Vibe: {s.vibe or VIBE_FOR[character]} ({VIBE_HINT[s.vibe or VIBE_FOR[character]]})\n"
         f"Language: {LANG_HINT[s.language]}\n"
         + (COUNTER_RULE + "\n" if lose else "")
         + f"Return ONLY valid JSON, exactly this shape: {shape(n, lose)}\n"

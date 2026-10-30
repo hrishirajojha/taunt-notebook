@@ -18,8 +18,8 @@ export const ReplyCard = ({ kind, text, onPick, disabled, state, cardRef, delay 
     aria-label={`${KIND_LABEL[kind]}: ${text}`}
     data-testid={`reply-${kind}`}
   >
-    <span className="reply-tag" aria-hidden="true">{KIND_LABEL[kind]}</span>
     <span className="reply-text" aria-hidden="true">{text}</span>
+    <svg className="reply-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14 M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </button>
 );
 
@@ -66,18 +66,31 @@ export const Recap = ({ fight, picks, upto, counter, logRef, title }) => {
   );
 };
 
-export const Hud = ({ name, enemy, user, children }) => (
-  <div className="hud">
+const VsBurst = () => (
+  <span className="vs-burst" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><path d="M30 2l6 12 13-5-3 13 12 5-11 8 7 11-13-1-1 13-10-8-10 8-1-13-13 1 7-11-11-8 12-5-3-13 13 5z" fill="#E4007C" stroke="#0D0D0D" strokeWidth="2.5" strokeLinejoin="round" /></svg>
+    <b className="pixel">VS</b>
+  </span>
+);
+
+export const Hud = ({ name, enemy, user, pos, count, children }) => (
+  <div className="hud hud2">
     <HealthBar label="TU" color={C.lime} value={user} testId="hud-tu" />
-    <span className="pixel vs" aria-hidden="true">VS</span>
-    <HealthBar label={name} color={C.marigold} value={enemy} align="right" testId="hud-enemy" />
+    <VsBurst />
+    <HealthBar label={name} color={C.magenta} value={enemy} testId="hud-enemy" />
+    {count > 0 && (
+      <div className="hud-pos" data-testid="hud-pos" aria-label={`fight ${pos} of ${count}`}>
+        <b>{pos}/{count}</b>
+        <span className="hud-dots">{Array.from({ length: count }, (_, i) => <i key={i} className={i === pos - 1 ? "on" : i < pos - 1 ? "done" : ""} />)}</span>
+      </div>
+    )}
     {children}
   </div>
 );
 
 export const KoFace = ({ character, lose, stamp, instant }) => (
   <div className="ko-face">
-    <Face name={character} />
+    <Face name={character} expr={lose ? "taunt" : "ko"} />
     {stamp && (
       <Stamp rot={-8} className={`bolti ${lose ? "bolti-lose" : ""} ${instant ? "no-anim" : ""}`} data-testid="bolti-stamp">
         {lose ? "TERI BOLTI BAND! 😭" : "BOLTI BAND!"}

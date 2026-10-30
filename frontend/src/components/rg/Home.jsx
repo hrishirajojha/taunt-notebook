@@ -1,25 +1,98 @@
-import { useRef, useState } from "react";
-import { C, VIBES, VIBE_COLORS } from "../../lib/rabe";
+import { useLayoutEffect, useRef, useState } from "react";
+import { C } from "../../lib/rabe";
+import { Face, ShakeLines } from "./Faces";
 import { Frame } from "./Signature";
-import { DreamInput } from "./DreamInput";
-import { FormAlert, HomeFooter, PillGroup, QuickPicks, Title } from "./HomeParts";
+import { FormAlert, HomeFooter, Title } from "./HomeParts";
+
+const BUBBLES = [
+  { c: "Mummy", tag: C.magenta, line: "Ye sab theek hai, par isme future kya hai? 😅", pos: "b1" },
+  { c: "Papa", tag: C.blue, line: "Ye sab toh theek hai, par paisa? 🤔", pos: "b2" },
+  { c: "Dost", tag: C.teal, line: "Ae majnu, kaun kaat ke gayi re tera ab? 😂", pos: "b3" },
+  { c: "Chacha", tag: C.tangerine, line: "Arey mera beta toh Canada jaa raha hai! 😎", pos: "b4" },
+  { c: "Boss", tag: C.lilac, line: "Isme growth hai kya? 😂", pos: "b5" },
+];
+
+const STEPS = [
+  { n: 1, bg: C.magenta, title: "Sapna bata", text: "Singer, filmmaker, entrepreneur, writer, kuch bhi!", icon: "M4 20l4-1 11-11-3-3L5 16l-1 4z M14 6l3 3" },
+  { n: 2, bg: C.teal, title: "Tippadi suno", text: "Dost, family, rishtedaar, sab bolenge.", icon: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6 M16 4.5a3.5 3.5 0 010 6.5 M18 14.5c2.2.6 3.5 2.6 3.5 5.5" },
+  { n: 3, bg: C.tangerine, title: "Jawab chun, bolti band kar", text: "Emergent deta hai witty comebacks.", icon: "M12 3c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4 20l1.3-4C4 14.6 3 12.7 3 10.6 3 6.4 7 3 12 3z M8 10.6h.01 M12 10.6h.01 M16 10.6h.01" },
+  { n: 4, bg: C.lilac, title: "Share kar", text: "Story pe daal, doston ko tag kar.", icon: "M12 15V3 M7 8l5-5 5 5 M5 12v8h14v-8" },
+];
+
+const Bubble = ({ c, tag, line, pos, i }) => (
+  <div className={`rx-bubble ${pos}`} style={{ "--d": `${5.4 + i * 0.3}s`, "--f": `${3 + (i % 3) * 0.6}s` }} data-testid={`rx-bubble-${i}`}>
+    <span className="rx-tag" style={{ background: tag, color: tag === C.lilac ? C.ink : C.cream }}>{c.toUpperCase()}</span>
+    <Face name={c} size={58} decorative halo={false} className="rx-face" />
+    <p>{line}</p>
+  </div>
+);
+
+const ReactionCloud = () => (
+  <div className="rx-cloud" aria-label="sab kya bolenge, example" data-testid="reaction-cloud">
+    <Face name="Mummy" className="rx-hero" shake decorative />
+    {BUBBLES.map((b, i) => <Bubble key={b.c} {...b} i={i} />)}
+  </div>
+);
+
+const HowItWorks = () => (
+  <section className="hiw" data-testid="how-it-works">
+    <h2 className="hiw-label"><span>HOW IT WORKS</span></h2>
+    <ol className="hiw-steps">
+      {STEPS.map((s) => (
+        <li key={s.n} className="hiw-step">
+          <div className="hiw-top">
+            <span className="hiw-num" style={{ background: s.bg }}>{s.n}</span>
+            <svg viewBox="0 0 24 24" className="hiw-icon" aria-hidden="true"><path d={s.icon} fill="none" stroke="#0D0D0D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
+const DreamPill = ({ value, onChange, inputRef, nudge }) => {
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, inputRef]);
+  return (
+    <div className={`dream-pill ${nudge ? "nudge" : ""}`} data-testid="dream-field">
+      <textarea
+        ref={inputRef}
+        rows={1}
+        className="dream-input"
+        data-testid="dream-input"
+        aria-label="mujhe kya banna hai"
+        placeholder="e.g. mujhe shayar banna hai"
+        value={value}
+        maxLength={40}
+        spellCheck={false}
+        enterKeyHint="go"
+        onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }
+        }}
+      />
+      <button type="submit" className="dream-go" aria-label="tippadi laao" data-testid="generate-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13 M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+    </div>
+  );
+};
 
 export default function Home({ settings, setSettings, onSubmit, zz }) {
-  const [slap, setSlap] = useState(false);
   const [alert, setAlert] = useState(false);
   const [nudge, setNudge] = useState(0);
   const [nudgeOn, setNudgeOn] = useState(false);
-  const [btnNudge, setBtnNudge] = useState(false);
   const inputRef = useRef(null);
-  const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
 
-  const pick = (p) => {
-    set("dream", p);
-    setAlert(false);
-    setSlap(false);
-    requestAnimationFrame(() => setSlap(true));
-    setTimeout(() => setSlap(false), 320);
-  };
   const submit = (e) => {
     e.preventDefault();
     if (settings.dream.trim()) {
@@ -29,35 +102,36 @@ export default function Home({ settings, setSettings, onSubmit, zz }) {
     const el = inputRef.current;
     el?.focus({ preventScroll: true });
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    setBtnNudge(true);
-    setTimeout(() => setBtnNudge(false), 1500);
-    setTimeout(() => {
-      setAlert(true);
-      setNudge((n) => n + 1);
-      setNudgeOn(true);
-      setTimeout(() => setNudgeOn(false), 760);
-    }, 320);
+    setAlert(true);
+    setNudge((n) => n + 1);
+    setNudgeOn(true);
+    setTimeout(() => setNudgeOn(false), 760);
   };
 
   return (
-    <main className="home" data-testid="home-screen">
+    <main className="home home2" data-testid="home-screen">
       <Frame zz={C.magenta} size={zz} fixed />
-      <form className="home-grid" onSubmit={submit} noValidate>
-        <div className="home-left">
-          <Title />
-          <p className="tagline">bata kya banna hai. sabki tippadi hum pehle hi bata denge.</p>
-        </div>
-        <div className="home-right">
-          <div className="dream-block">
-            <DreamInput inputRef={inputRef} value={settings.dream} nudge={nudgeOn} onChange={(v) => { set("dream", v); setAlert(false); }} slap={slap} />
-            {alert && <FormAlert key={`d${nudge}`} text="pehle sapna toh likho bhai 😤" testId="dream-note" />}
-            <QuickPicks onPick={pick} />
+      <form className="home2-grid" onSubmit={submit} noValidate>
+        <div className="home2-left">
+          <div className="title-zone">
+            <ShakeLines className="title-shake" />
+            <Title />
           </div>
-          <PillGroup label="kaisa vibe chahiye?" name="vibe" options={VIBES} colors={VIBE_COLORS} value={settings.vibe} onChange={(v) => set("vibe", v)} />
-          <button type="submit" className={`pill pill-black pill-xl ${btnNudge ? "shake-x" : ""}`} data-testid="generate-button">{btnNudge ? "PEHLE SAPNA LIKHO ↑" : "TIPPADI LAAO →"}</button>
-          <HomeFooter />
+          <p className="headline" data-testid="tagline">
+            Bata kya banna hai. Sabki tippadi hum pehle hi bata denge.
+            <svg className="scribble" viewBox="0 0 120 22" aria-hidden="true"><path d="M4 8c30-6 70-6 110-2 M14 17c25-4 55-4 86-1" fill="none" stroke={C.magenta} strokeWidth="5" strokeLinecap="round" /></svg>
+          </p>
+          <DreamPill inputRef={inputRef} value={settings.dream} nudge={nudgeOn} onChange={(v) => { setSettings((s) => ({ ...s, dream: v })); setAlert(false); }} />
+          {alert && <FormAlert key={`d${nudge}`} text="pehle sapna toh likho bhai 😤" testId="dream-note" />}
+          <p className="hand-hint" data-testid="hand-hint">
+            <svg viewBox="0 0 40 30" aria-hidden="true"><path d="M30 3c-14 0-24 6-22 14 2 7 12 6 11-1-1-5-9-4-11 3l-2 8 M2 22l4 6 6-3" fill="none" stroke="#0D0D0D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            apna sapna likh aur dekh sab kya bolenge!
+          </p>
         </div>
+        <div className="home2-right"><ReactionCloud /></div>
       </form>
+      <HowItWorks />
+      <HomeFooter />
     </main>
   );
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { C, CHAR_COLOR, FALLBACK, REDUCED, cleanFight, copyText, copyToClipboard, enemyHp, frameFor, hitAt, regenerate, roundLabel, slug } from "../../lib/rabe";
 import { Face } from "./Faces";
-import { Hud, KoFace, Recap, ReplyCard, textSize } from "./FightParts";
-import { Frame, MemeText, ProgressBars } from "./Signature";
+import { Hud, Recap, ReplyCard, textSize } from "./FightParts";
+import { Frame, MemeText, ProgressBars, Stamp } from "./Signature";
 
 const T = (ms) => (REDUCED ? 0 : ms);
 
@@ -32,8 +32,10 @@ const Actions = ({ busy, copied, onDubara, onCopy, onShare, pills }) => (
 const CurrentRound = ({ round, label, i, live, refs, onPick }) => (
   <div className="cur" data-testid="current-round">
     <span className="pixel round-label" key={`l${i}`} data-testid="round-label">{label}</span>
-    <MemeText as="p" className={`cur-taunt ${textSize(round.taunt)}`} key={`t${i}`} data-testid="taunt-text">{round.taunt}</MemeText>
-    <p className="chun" data-testid="chun-label">tera jawab chun 👇</p>
+    <div className="say-bubble" key={`b${i}`}>
+      <p className={`say-taunt ${textSize(round.taunt)}`} data-testid="taunt-text">{round.taunt}</p>
+      <p className="chun" data-testid="chun-label">tera jawab chun 👇</p>
+    </div>
     <div className="replies">
       {["smart", "savage"].map((k, j) => (
         <ReplyCard key={`${i}-${k}`} kind={k} text={round[k]} cardRef={refs[k]} delay={180 + j * 90} disabled={!!live} state={live ? (live.kind === k ? "chosen" : "gone") : ""} onPick={() => onPick(k)} />
@@ -46,7 +48,7 @@ const NextButton = ({ nextName, isLast, onClick, btnRef, instant }) => (
   <button type="button" ref={btnRef} className={`next-pill ${instant ? "no-intro" : ""}`} onClick={onClick} data-testid="next-button">
     {isLast ? "RESULT DEKH 🏆 →" : (
       <>
-        AGLA: <Face name={nextName} size={44} className="next-face" decorative /> {nextName.toUpperCase()} →
+        AGLA: <Face name={nextName} size={44} className="next-face" decorative /> {nextName.replace("Kaam Waali ", "").replace("Insta Commenter", "Insta wala").toUpperCase()} →
       </>
     )}
   </button>
@@ -127,11 +129,10 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
   }, [ended]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className={`slide fight-slide ${shake ? "shake-screen" : ""} ${shown > 0 ? "later" : ""} ${done ? "ko-mode" : ""}`} style={{ background: bg }} data-testid={`slide-${slug(fight.character)}`}>
-      <Frame zz={frame.zz} size={zz} />
+    <section className={`slide fight-slide fight2 ${shake ? "shake-screen" : ""} ${shown > 0 ? "later" : ""} ${done ? "ko-mode" : ""}`} data-testid={`slide-${slug(fight.character)}`}>
+      <Frame zz={C.magenta} size={zz} />
       <div className="slide-inner">
-        <ProgressBars total={total} current={index} />
-        <Hud name={name} enemy={enemy} user={user}>
+        <Hud name={name} enemy={enemy} user={user} pos={index} count={total - 2}>
           {!done && <span key={`u${shown}`} className="pixel dmg dmg-user" aria-hidden="true">-10</span>}
           {dmg > 0 && <span key={`e${live.i}`} className="pixel dmg dmg-enemy" data-testid="damage-pop">-{dmg}</span>}
           {live?.stage === "dodge" && <span className="pixel dmg dmg-enemy dodge-label" data-testid="dodge-label">DODGE!</span>}
@@ -139,14 +140,14 @@ export default function FightSlide({ fight, picks, onPick, index, total, setting
           {done && lose && fin >= 2 && <span className={`pixel ko ko-user ${instant ? "no-anim" : ""}`} data-testid="ko-label">K.O.!</span>}
         </Hud>
         <div className="lc">
-          {done && fin >= 1 ? (
-            <KoFace character={fight.character} lose={lose} stamp={ended} instant={instant} />
-          ) : (
-            <div className={`slide-face ${shown > 0 ? "small" : ""} ${live?.stage === "hit" ? (big ? "hit big" : "hit") : ""} ${live?.stage === "dodge" ? "dodge" : ""}`} ref={faceRef}>
-              <Face name={fight.character} />
-            </div>
-          )}
-          <h2 className="kahe" data-testid="kahe-header">{done ? `~ ${name} ~` : `~ ${name} KAHE ~`}</h2>
+          <div className={`f2-char ${live?.stage === "hit" ? (big ? "hit big" : "hit") : ""} ${live?.stage === "dodge" ? "dodge" : ""} ${done && fin >= 1 && !lose ? "is-ko" : ""}`} ref={faceRef}>
+            <Face name={fight.character} expr={done && fin >= 1 && !lose ? "ko" : "taunt"} shake />
+            {ended && (
+              <Stamp rot={-8} className={`bolti ${lose ? "bolti-lose" : ""} ${instant ? "no-anim" : ""}`} data-testid="bolti-stamp">
+                {lose ? "TERI BOLTI BAND! 😭" : "BOLTI BAND!"}
+              </Stamp>
+            )}
+          </div>
         </div>
         <div className="rc">
           {busy ? (

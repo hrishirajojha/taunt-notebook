@@ -80,7 +80,7 @@ export default function App() {
     else if (all.length && all.every((x) => x.status === "failed")) fail(all[0].code || "ALL_FAILED");
   }, [fights, screen, sent]);
 
-  const submit = () => run({ dream: settings.dream.trim(), vibe: settings.vibe, characters: shuffle(CHARACTERS).slice(0, FIGHTERS) });
+  const submit = () => run({ dream: settings.dream.trim(), characters: shuffle(CHARACTERS).slice(0, FIGHTERS) });
   const home = () => {
     token.current += 1;
     clearTimeout(failTimer.current);
